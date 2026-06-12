@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>UFO Invasion - Aprenda Ingles</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#000; overflow:hidden; font-family:'Courier New',Courier,monospace; user-select:none; cursor:crosshair;
+  -webkit-tap-highlight-color:transparent; touch-action:none; }
+/* ── BOTAO DE MANOBRA (mobile) ── */
+#maneuverBtn {
+  position:absolute; bottom:110px; right:18px;
+  width:68px; height:68px; border-radius:50%; z-index:20;
+  background:rgba(0,80,160,0.50); border:2px solid rgba(0,200,255,0.65);
+  color:#0ff; font-size:22px; font-family:inherit; line-height:1;
+  display:none; touch-action:manipulation; cursor:pointer;
+  user-select:none; -webkit-user-select:none;
+  text-shadow:0 0 10px #0ff; box-shadow:0 0 14px rgba(0,180,255,0.3);
+  -webkit-tap-highlight-color:transparent;
+}
+#maneuverBtn:active { background:rgba(0,150,255,0.70); }
+#c { position:absolute; top:0; left:0; width:100%; height:100%; display:block; }
+
+/* ── TOPBAR ── */
+#topbar {
+  position:absolute; top:0; left:0; right:0; height:104px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 16px; gap:10px;
+  background:rgba(0,0,18,0.92);
+  border-bottom:2px solid rgba(0,255,255,0.25);
+  z-index:10;
+}
+.tb-grp { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.tb-center { display:flex; align-items:center; gap:14px; }
+
+.hud-it { display:flex; flex-direction:column; align-items:center; }
+.hud-lb { font-size:8px; color:#0ff; opacity:.5; letter-spacing:.1em; }
+.hud-vl { font-size:18px; font-weight:bold; line-height:1; }
+#scoreVal { color:#ffe600; text-shadow:0 0 10px #ffe600; }
+#livesVal { color:#f44; letter-spacing:2px; font-size:16px; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+/* botoes topbar */
+.tb-btn {
+  width:34px; height:34px; background:transparent;
+  border:1px solid rgba(0,255,255,.45); border-radius:5px;
+  color:#0ff; font-size:16px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+}
+.tb-btn:hover { background:rgba(0,255,255,.15); }
+
+#speedRow { display:flex; align-items:center; gap:4px; }
+.spd-lb { font-size:8px; color:#0ff; opacity:.55; letter-spacing:.08em; margin-right:2px; }
+.spd-btn {
+  width:28px; height:28px; background:rgba(0,0,40,.75);
+  border:1px solid rgba(0,255,255,.35); border-radius:4px;
+  color:rgba(0,255,255,.7); font-family:inherit; font-size:12px; font-weight:bold; cursor:pointer;
+}
+.spd-btn.active { background:#0ff; color:#000; box-shadow:0 0 8px #0ff8; }
+
+/* ── PAINEL DE SOM ── */
+#sndPanel {
+  display:none;
+  position:absolute; top:110px; right:12px;
+  background:rgba(0,8,30,0.97);
+  border:1px solid rgba(0,255,255,.45);
+  border-radius:8px; padding:14px 18px;
+  z-index:50; min-width:190px;
+}
+#sndPanel .snd-title {
+  font-size:9px; color:#0cc; letter-spacing:.15em; margin-bottom:12px; opacity:.8;
+}
+.snd-row {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px; margin-bottom:10px; cursor:pointer;
+  font-size:13px; color:#aff;
+}
+.snd-row:last-child { margin-bottom:0; }
+.snd-row input[type=checkbox] { width:16px; height:16px; accent-color:#0ff; cursor:pointer; }
+
+/* ── BILLBOARD ── */
+#billboard {
+  display:none; position:absolute; top:110px; left:50%; transform:translateX(-50%);
+  min-width:300px; padding:10px 36px 13px; text-align:center;
+  background:linear-gradient(150deg,#000e1f,#001830);
+  border:2px solid #0ff; border-radius:10px;
+  box-shadow:0 0 24px rgba(0,255,255,.3); z-index:10; pointer-events:none;
+}
+#bbTopRow { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:3px; }
+.bb-lb { font-size:9px; color:#0cc; letter-spacing:.15em; opacity:.75; }
+#bbHintToggle {
+  font-size:9px; font-family:inherit; letter-spacing:.1em;
+  background:transparent; border:1px solid rgba(0,255,255,.4);
+  border-radius:3px; padding:2px 7px; color:#0ff; cursor:pointer;
+}
+#bbHintToggle.off { color:rgba(0,200,200,.35); border-color:rgba(0,200,200,.2); }
+#bbWord { font-size:36px; font-weight:bold; color:#ffe600; text-shadow:0 0 14px #ffe600,0 0 30px #ff8800; letter-spacing:.07em; line-height:1.1; }
+#bbPhrase { font-size:13px; color:#aef; letter-spacing:.06em; opacity:.85; margin-top:4px; font-style:italic; min-height:18px; }
+@keyframes wPulse { 0%{transform:scale(1)} 45%{transform:scale(1.14);text-shadow:0 0 36px #ffe600,0 0 70px #ff8800} 100%{transform:scale(1)} }
+#bbWord.pulse { animation:wPulse .55s ease-out; }
+@keyframes bbErr { 0%,100%{border-color:#0ff} 50%{border-color:#f44;box-shadow:0 0 24px rgba(255,60,60,.5)} }
+#billboard.err { animation:bbErr .4s; }
+
+/* ── TELAS ── */
+.screen {
+  position:absolute; top:0; left:0; right:0; bottom:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:radial-gradient(ellipse at 50% 40%,#000020,#000 70%); z-index:30;
+}
+/* Menu tem muito conteúdo — permite scroll e alinha pelo topo */
+#menuScreen {
+  justify-content:flex-start; overflow-y:auto;
+  padding:28px 0 40px;
+}
+.screen h1 { font-size:clamp(28px,5.5vw,56px); letter-spacing:.14em; color:#0ff; text-shadow:0 0 22px #0ff; margin-bottom:6px; }
+.screen .sub { font-size:13px; color:#6ff; letter-spacing:.1em; opacity:.7; margin-bottom:26px; text-align:center; padding:0 16px; }
+.ctrl { border-collapse:collapse; margin-bottom:28px; font-size:13px; }
+.ctrl td { padding:4px 10px; }
+.ctrl .k { color:#ffe600; text-align:right; white-space:nowrap; }
+.ctrl .d { color:#aff; }
+.btn { padding:13px 44px; font-size:17px; font-family:inherit; letter-spacing:.1em; background:transparent; border:2px solid #0ff; color:#0ff; cursor:pointer; border-radius:5px; text-shadow:0 0 10px #0ff; box-shadow:0 0 18px rgba(0,255,255,.25); }
+.btn:hover { background:rgba(0,255,255,.12); transform:scale(1.05); }
+
+/* ── PAINEL DE STATS (centro do topbar) ── */
+.stat-box {
+  display:flex; flex-direction:column; align-items:center;
+  background:rgba(0,20,50,0.75);
+  border:1px solid rgba(0,255,255,0.3);
+  border-radius:8px; padding:8px 32px; min-width:150px;
+}
+.stat-lb {
+  font-size:13px; color:#0cc; letter-spacing:.15em; opacity:.75; margin-bottom:4px; font-weight:bold;
+}
+.stat-vl {
+  font-size:42px; font-weight:bold; line-height:1;
+  color:#0ff; text-shadow:0 0 14px #0ff;
+}
+#timerVal { color:#0ff; text-shadow:0 0 10px #0ff; font-size:42px; }
+#timerVal.danger { color:#f44; text-shadow:0 0 16px #f44; animation:blink .7s infinite; }
+.stat-sep { width:2px; height:62px; background:rgba(0,255,255,0.2); align-self:center; }
+
+/* score flash */
+@keyframes scF { 0%{transform:scale(1);color:#ffe600} 40%{transform:scale(1.25);color:#fff} 100%{transform:scale(1);color:#ffe600} }
+#scoreVal.flash { animation:scF .35s ease-out; }
+
+/* ── VOCABULARIO PERSONALIZADO (menu) ── */
+#vocabSection {
+  width:clamp(300px,72vw,760px);
+  margin-bottom:18px;
+}
+.vocab-panels {
+  display:flex; gap:14px; align-items:flex-start;
+}
+.vocab-panel {
+  flex:1; background:rgba(0,10,30,0.85);
+  border:1px solid rgba(0,255,255,0.22);
+  border-radius:8px; padding:14px 16px;
+}
+.vocab-panel.p2 {
+  border-color:rgba(170,68,255,0.35);
+}
+.vocab-title {
+  font-size:9px; color:#0cc; letter-spacing:.18em; opacity:.8;
+  margin-bottom:8px; text-align:center;
+}
+.vocab-panel.p2 .vocab-title { color:#a84fff; }
+.vocab-textarea {
+  width:100%; height:90px; resize:vertical;
+  background:rgba(0,20,50,0.8); color:#aef;
+  border:1px solid rgba(0,255,255,0.3); border-radius:5px;
+  padding:8px 10px; font-family:'Courier New',monospace; font-size:11px;
+  line-height:1.5; outline:none; margin-bottom:10px; box-sizing:border-box;
+}
+.vocab-panel.p2 .vocab-textarea {
+  border-color:rgba(170,68,255,0.3); color:#d0aaff;
+}
+.vocab-textarea::placeholder { color:rgba(100,200,255,0.35); }
+.vocab-panel.p2 .vocab-textarea::placeholder { color:rgba(180,120,255,0.35); }
+.vocab-textarea:focus { border-color:rgba(0,255,255,0.6); }
+.vocab-panel.p2 .vocab-textarea:focus { border-color:rgba(170,68,255,0.7); }
+.vocab-btns { display:flex; gap:10px; justify-content:center; margin-bottom:8px; }
+.vbtn {
+  padding:7px 20px; font-size:12px; font-family:inherit; letter-spacing:.08em;
+  background:transparent; border:1px solid rgba(0,255,255,.5);
+  color:#0ff; cursor:pointer; border-radius:4px;
+}
+.vbtn:hover { background:rgba(0,255,255,.12); }
+.vbtn-reset { border-color:rgba(255,100,100,.45); color:#f88; }
+.vbtn-reset:hover { background:rgba(255,60,60,.1); }
+#vocabMsg {
+  font-size:11px; text-align:center; min-height:16px;
+  letter-spacing:.06em; opacity:.9;
+}
+/* ── TELA DE INTERVALO ENTRE FASES ── */
+#interScreen {
+  position:fixed; inset:0; background:rgba(0,4,18,0.97);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  z-index:80; font-family:inherit;
+}
+#interScreen h2 {
+  font-size:28px; color:#ffe600; letter-spacing:.15em;
+  text-shadow:0 0 18px #ffe600; margin-bottom:8px;
+}
+#interScreen .sub { font-size:13px; color:#0cc; letter-spacing:.12em; opacity:.8; margin-bottom:32px; }
+.inter-stats {
+  display:flex; gap:40px; margin-bottom:36px;
+  background:rgba(0,20,50,0.7); border:1px solid rgba(0,255,255,.25);
+  border-radius:10px; padding:20px 48px;
+}
+.inter-stat { text-align:center; }
+.inter-stat .lbl { font-size:9px; color:#0cc; letter-spacing:.15em; opacity:.75; margin-bottom:4px; }
+.inter-stat .val { font-size:36px; font-weight:bold; color:#ffe600;
+  text-shadow:0 0 12px #ffe600; }
+.inter-stat .val.green { color:#22ff88; text-shadow:0 0 12px #22ff88; }
+.inter-stat .val.red   { color:#ff4444; text-shadow:0 0 12px #ff4444; }
+.inter-btns { display:flex; gap:20px; }
+.ibtn {
+  padding:12px 36px; font-size:14px; font-family:inherit; letter-spacing:.1em;
+  background:transparent; border:2px solid rgba(0,255,255,.6);
+  color:#0ff; cursor:pointer; border-radius:6px;
+}
+.ibtn:hover { background:rgba(0,255,255,.14); }
+.ibtn-yes { border-color:rgba(0,255,200,.7); color:#0ffa; }
+.ibtn-no  { border-color:rgba(255,80,80,.5); color:#f88; }
+.ibtn-no:hover { background:rgba(255,60,60,.1); }
+/* ── PAINEL PROMPT IA ── */
+#promptPanel {
+  width:clamp(300px,72vw,760px);
+  background:rgba(0,8,24,0.88);
+  border:1px solid rgba(0,255,255,0.18);
+  border-radius:8px; margin-bottom:16px; overflow:hidden;
+}
+#promptHeader {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 16px; cursor:pointer; user-select:none;
+}
+#promptHeader:hover { background:rgba(0,255,255,0.05); }
+#promptHeaderLabel {
+  font-size:9px; color:#0cc; letter-spacing:.18em; opacity:.8;
+}
+#promptToggleIcon { font-size:11px; color:#0cc; opacity:.7; transition:transform .25s; }
+#promptToggleIcon.open { transform:rotate(90deg); }
+#promptBody {
+  max-height:0; overflow:hidden; transition:max-height .35s ease;
+}
+#promptBody.open { max-height:500px; }
+#promptText {
+  width:100%; height:200px; resize:vertical;
+  background:rgba(0,15,40,0.9); color:#9de;
+  border:none; border-top:1px solid rgba(0,255,255,0.12);
+  padding:12px 14px; font-family:'Courier New',monospace; font-size:11px;
+  line-height:1.6; outline:none; box-sizing:border-box;
+}
+#promptText::selection { background:rgba(0,255,255,0.25); }
+.prompt-copy-row {
+  display:flex; justify-content:flex-end; padding:6px 14px 10px;
+  gap:10px; align-items:center;
+}
+.prompt-copy-msg { font-size:10px; color:#22ff88; opacity:0; transition:opacity .4s; letter-spacing:.08em; }
+.pbtn {
+  padding:5px 16px; font-size:11px; font-family:inherit; letter-spacing:.08em;
+  background:transparent; border:1px solid rgba(0,255,255,.4);
+  color:#0cc; cursor:pointer; border-radius:4px;
+}
+.pbtn:hover { background:rgba(0,255,255,.1); }
+/* ── LISTA DE ERROS (tela final) ── */
+.err-row {
+  display:flex; align-items:center; gap:14px;
+  padding:5px 8px; border-radius:5px; margin-bottom:4px;
+  background:rgba(255,60,60,0.08);
+}
+.err-row:last-child { margin-bottom:0; }
+.err-pt  { flex:1; text-align:right; color:#ffaaaa; font-size:14px; font-weight:bold; letter-spacing:.05em; }
+.err-arr { color:rgba(255,100,100,0.6); font-size:16px; }
+.err-en  { flex:1; text-align:left;  color:#22ff88; font-size:14px; font-weight:bold; letter-spacing:.05em; }
+
+/* ── INPUT PILOTO ── */
+.pilot-input {
+  background:rgba(0,12,40,0.9); color:#0ff; border:1.5px solid rgba(0,255,255,0.5);
+  border-radius:6px; padding:12px 24px; font-family:'Courier New',monospace;
+  font-size:22px; letter-spacing:.22em; text-align:center;
+  outline:none; width:300px; text-transform:uppercase; margin-bottom:22px;
+}
+.pilot-input::placeholder { color:rgba(0,200,255,0.28); font-size:14px; letter-spacing:.1em; }
+.pilot-input:focus { border-color:#0ff; box-shadow:0 0 14px rgba(0,255,255,0.28); }
+
+/* ── SELECAO DE FASE ── */
+#pilotBadge { font-size:11px; color:#0cc; letter-spacing:.24em; margin-bottom:4px; opacity:.85; text-shadow:0 0 10px #0cc; }
+.phase-formation { display:flex; gap:18px; align-items:flex-end; margin:14px 0 22px; }
+.phase-card {
+  display:flex; flex-direction:column; align-items:center;
+  background:rgba(0,14,44,0.88); border:1.5px solid rgba(0,200,255,0.3); border-radius:12px;
+  padding:14px 18px 16px; width:128px; cursor:pointer;
+  transition:border-color .18s, background .18s, transform .14s;
+}
+.phase-card:not(.locked):hover { transform:translateY(-5px); background:rgba(0,22,60,0.96); border-color:rgba(0,255,255,0.75); }
+.phase-card.locked { opacity:.36; cursor:default; pointer-events:none; }
+.phase-card.ph2 { border-color:rgba(160,60,255,0.32); }
+.phase-card.ph2:not(.locked):hover { border-color:rgba(190,90,255,0.8); }
+.phase-card.ph3 { border-color:rgba(255,150,0,0.32); }
+.phase-card.ph3:not(.locked):hover { border-color:rgba(255,180,20,0.8); }
+.phase-canvas { display:block; margin-bottom:6px; }
+.phase-num { font-size:26px; font-weight:bold; letter-spacing:.05em; margin-bottom:3px; color:#ffe600; text-shadow:0 0 14px #ffe600; }
+.phase-card.ph2 .phase-num { color:#cc66ff; text-shadow:0 0 14px #cc66ff; }
+.phase-card.ph3 .phase-num { color:#ffaa00; text-shadow:0 0 14px #ffaa00; }
+.phase-pname { font-size:8px; color:#0cc; letter-spacing:.18em; margin-bottom:9px; opacity:.8; text-align:center; }
+.phase-card.ph2 .phase-pname { color:#aa66ff; }
+.phase-card.ph3 .phase-pname { color:#ffaa44; }
+.phase-best { font-size:10px; color:#aef; letter-spacing:.08em; margin-bottom:11px; text-align:center; min-height:14px; }
+.phase-play-btn {
+  padding:5px 18px; font-size:11px; font-family:inherit; letter-spacing:.1em;
+  background:transparent; border:1px solid rgba(0,255,255,0.5); color:#0ff; border-radius:4px; pointer-events:none;
+}
+.phase-card.ph2 .phase-play-btn { color:#cc88ff; border-color:rgba(160,80,255,0.5); }
+.phase-card.ph3 .phase-play-btn { color:#ffcc44; border-color:rgba(255,160,0,0.5); }
+.phase-lock-txt { font-size:9px; color:rgba(180,160,160,0.7); letter-spacing:.09em; text-align:center; line-height:1.7; }
+.phase-menu-link {
+  font-size:11px; color:#0cc; letter-spacing:.14em; opacity:.72;
+  background:transparent; border:1px solid rgba(0,200,200,0.3); padding:8px 22px;
+  border-radius:5px; cursor:pointer; font-family:inherit; margin-top:2px;
+}
+.phase-menu-link:hover { opacity:1; border-color:rgba(0,255,255,0.5); }
+.back-btn {
+  font-size:11px; color:#0cc; letter-spacing:.14em; opacity:.7;
+  background:transparent; border:1px solid rgba(0,200,200,0.28); padding:7px 18px;
+  border-radius:5px; cursor:pointer; font-family:inherit; margin-bottom:16px; align-self:flex-start;
+}
+.back-btn:hover { opacity:1; }
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+<button id="maneuverBtn"
+  ontouchstart="maneuverStart(event)"
+  ontouchend="maneuverEnd(event)"
+  ontouchcancel="maneuverEnd(event)">&#8593;<br><span style="font-size:9px;letter-spacing:.1em">ATAQUE</span></button>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="tb-grp">
+    <button class="tb-btn" id="fsBtn" title="Tela Cheia (F)">&#9633;</button>
+    <div class="hud-it"><span class="hud-lb">PONTOS</span><span class="hud-vl" id="scoreVal">0</span></div>
+    <div class="hud-it"><span class="hud-lb">VIDAS</span><span class="hud-vl" id="livesVal">&#9829;&#9829;&#9829;</span></div>
+  </div>
+  <div class="tb-center">
+    <div class="stat-box">
+      <span class="stat-lb">TEMPO</span>
+      <span class="stat-vl" id="timerVal">03:00</span>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-box">
+      <span class="stat-lb">ACERTOS</span>
+      <span class="stat-vl" id="hitsVal" style="color:#22ff88;text-shadow:0 0 10px #22ff88;">0</span>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-box">
+      <span class="stat-lb">ERROS</span>
+      <span class="stat-vl" id="wrongVal" style="color:#ff4444;text-shadow:0 0 10px #ff4444;">0</span>
+    </div>
+  </div>
+  <div class="tb-grp">
+    <div id="speedRow">
+      <span class="spd-lb">VEL</span>
+      <button class="spd-btn active" data-lv="1">1</button>
+      <button class="spd-btn" data-lv="2">2</button>
+      <button class="spd-btn" data-lv="3">3</button>
+      <button class="spd-btn" data-lv="4">4</button>
+      <button class="spd-btn" data-lv="5">5</button>
+    </div>
+    <button class="tb-btn" id="sndBtn" title="Configurar Sons" onclick="toggleSndPanel()">&#9835;</button>
+  </div>
+</div>
+
+<!-- PAINEL DE SOM -->
+<div id="sndPanel">
+  <div class="snd-title">CONFIGURACAO DE SOM</div>
+  <label class="snd-row">
+    <span>Tiro</span>
+    <input type="checkbox" id="sndShot" checked onchange="sounds.shot=this.checked">
+  </label>
+  <label class="snd-row">
+    <span>Motor do F-15</span>
+    <input type="checkbox" id="sndEng" checked onchange="sounds.engine=this.checked;if(!this.checked&&engineGain)engineGain.gain.value=0">
+  </label>
+  <label class="snd-row">
+    <span>Explosao Alienigena</span>
+    <input type="checkbox" id="sndExp" checked onchange="sounds.explosion=this.checked">
+  </label>
+</div>
+
+<!-- BILLBOARD -->
+<div id="billboard">
+  <div id="bbTopRow">
+    <span class="bb-lb" id="bbLabel">ENCONTRE A TRADUCAO EM INGLES</span>
+    <button id="bbHintToggle" onclick="toggleHint()" title="Mostrar/ocultar dica contextual" style="display:none">&#9654; DICA</button>
+  </div>
+  <div id="bbWord">---</div>
+  <div id="bbPhrase"></div>
+</div>
+
+<!-- NOME DO PILOTO -->
+<div class="screen" id="nameScreen" style="display:none">
+  <h1>&#9733; UFO INVASION &#9733;</h1>
+  <div class="sub">IDENTIFIQUE SEU PILOTO</div>
+  <input type="text" id="pilotInput" class="pilot-input"
+         placeholder="SEU NOME" maxlength="16"
+         onkeydown="if(event.key==='Enter')confirmName()">
+  <button class="btn" onclick="confirmName()">CONFIRMAR</button>
+</div>
+
+<!-- SELECAO DE FASE -->
+<div class="screen" id="phaseScreen" style="display:none">
+  <h1>&#9733; UFO INVASION &#9733;</h1>
+  <div id="pilotBadge">PILOTO: ---</div>
+  <div class="sub" style="margin-bottom:0">SELECIONE A FASE</div>
+  <div class="phase-formation">
+    <!-- FASE 1 -->
+    <div class="phase-card" id="pcard1" onclick="startFromPhase(1)">
+      <canvas class="phase-canvas" id="pcanvas1" width="80" height="100"></canvas>
+      <div class="phase-num">I</div>
+      <div class="phase-pname">VOCABUL&#193;RIO</div>
+      <div class="phase-best" id="pbest1">MELHOR: 0 pts</div>
+      <div class="phase-play-btn">&#9654; JOGAR</div>
+    </div>
+    <!-- FASE 2 -->
+    <div class="phase-card ph2 locked" id="pcard2" onclick="startFromPhase(2)">
+      <canvas class="phase-canvas" id="pcanvas2" width="80" height="100"></canvas>
+      <div class="phase-num">II</div>
+      <div class="phase-pname">FRASES</div>
+      <div class="phase-best" id="pbest2"></div>
+      <div class="phase-lock-txt" id="plock2">&#128274;<br>FASE 1: 0/300 pts</div>
+    </div>
+    <!-- FASE 3 -->
+    <div class="phase-card ph3 locked" id="pcard3" onclick="startFromPhase(3)">
+      <canvas class="phase-canvas" id="pcanvas3" width="80" height="100"></canvas>
+      <div class="phase-num">III</div>
+      <div class="phase-pname">FLASH CARDS</div>
+      <div class="phase-best" id="pbest3"></div>
+      <div class="phase-lock-txt" id="plock3">&#128274;<br>FASE 2: 0/500 pts</div>
+    </div>
+  </div>
+  <button class="phase-menu-link" onclick="showMenuFromPhase()">&#9881; CONFIGURAR VOCABUL&#193;RIO</button>
+</div>
+
+<!-- MENU -->
+<div class="screen" id="menuScreen" style="display:none">
+  <h1>&#9733; UFO INVASION &#9733;</h1>
+  <div class="sub">Destrua a nave com a traducao correta!<br>Sobreviva 3 minutos e acerte o maximo!</div>
+
+  <!-- Painel: Prompt para IA gerar vocabulario -->
+  <div id="promptPanel">
+    <div id="promptHeader" onclick="togglePromptPanel()">
+      <span id="promptHeaderLabel">&#9670; PROMPT PARA IA — GERAR VOCABULARIO &#9670;</span>
+      <span id="promptToggleIcon">&#9654;</span>
+    </div>
+    <div id="promptBody">
+      <textarea id="promptText" readonly>Você receberá um texto em inglês. Sua tarefa é gerar duas estruturas:
+
+1. Tradução linha a linha:
+   - Para cada frase ou verso do texto, escreva primeiro em inglês e depois coloque o sinal de igual (=) seguido da tradução em português.
+   - Exemplo:
+     Can't Take My Eyes Off You = Não consigo tirar meus olhos de você
+
+2. Vocabulário extraído:
+   - Liste 50 palavras relevantes retiradas do mesmo texto.
+   - Para cada palavra, escreva primeiro em inglês e depois coloque o sinal de igual (=) seguido da tradução em português.
+   - Exemplo:
+     Eyes = Olhos
+     Love = Amor
+     Baby = Querida
+
+Texto: [cole aqui o texto selecionado]</textarea>
+      <div class="prompt-copy-row">
+        <span id="promptCopyMsg" class="prompt-copy-msg">Copiado!</span>
+        <button class="pbtn" onclick="copyPrompt()">&#9112; Copiar prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <table class="ctrl">
+    <tr><td class="k">MOUSE</td><td class="d">Mover F-15 (segue o cursor)</td></tr>
+    <tr><td class="k">CLIQUE ESQ</td><td class="d">Atirar</td></tr>
+    <tr><td class="k">A / Seta Esq</td><td class="d">Mover F-15 para esquerda</td></tr>
+    <tr><td class="k">D / Seta Dir</td><td class="d">Mover F-15 para direita</td></tr>
+    <tr><td class="k">W / Seta Cima</td><td class="d">Investida parabolica (arco)</td></tr>
+    <tr><td class="k">ESPACO</td><td class="d">Atirar</td></tr>
+    <tr><td class="k">F</td><td class="d">Tela Cheia</td></tr>
+  </table>
+  <!-- Vocabulario personalizado — dois paineis separados -->
+  <div id="vocabSection">
+    <div class="vocab-panels">
+      <!-- PAINEL FASE 1 -->
+      <div class="vocab-panel">
+        <div class="vocab-title">&#9670; FASE 1 — PALAVRAS &#9670;</div>
+        <textarea id="vocabInput1" class="vocab-textarea"
+          placeholder="# UFO mostra a palavra EN, billboard mostra PT&#10;Apple = Maca&#10;Dog = Cachorro&#10;Chair = Cadeira&#10;Water = Agua&#10;Book = Livro"></textarea>
+        <div style="font-size:9px;color:rgba(0,200,200,.5);letter-spacing:.08em;text-align:center;">UFO mostra EN &nbsp;|&nbsp; Billboard mostra PT</div>
+      </div>
+      <!-- PAINEL FASE 2 -->
+      <div class="vocab-panel p2">
+        <div class="vocab-title">&#9670; FASE 2 — FRASES &#9670;</div>
+        <textarea id="vocabInput2" class="vocab-textarea"
+          placeholder="# Frase EN = Palavra PT = Frase PT = Chave EN&#10;Please bring my bill = Conta = Por favor traga minha conta = bill&#10;Can I see the menu = Cardapio = Posso ver o cardapio = menu&#10;Table for two please = Mesa = Mesa para dois por favor = table"></textarea>
+        <div style="font-size:9px;color:rgba(160,80,255,.5);letter-spacing:.08em;text-align:center;">Frase EN = PT = Frase PT = Chave</div>
+      </div>
+    </div>
+    <div class="vocab-btns" style="margin-top:12px;">
+      <button class="vbtn" onclick="applyCustomVocab()">Aplicar Vocabulario</button>
+      <button class="vbtn vbtn-reset" onclick="resetVocab()">Restaurar Padrao</button>
+    </div>
+    <div id="vocabMsg"></div>
+  </div>
+
+  <div style="display:flex;gap:14px;align-items:center;margin-top:4px;">
+    <button class="back-btn" onclick="showPhaseScreenFromMenu()">&#9668; VOLTAR</button>
+    <button class="btn" style="margin:0" onclick="startFromPhase(1)">INICIAR MISSAO</button>
+  </div>
+</div>
+
+<!-- INTERVALO ENTRE FASES -->
+<div class="screen" id="interScreen" style="display:none">
+  <h2 id="interTitle">&#9670; FASE 1 CONCLU&#205;DA &#9670;</h2>
+  <div class="sub" id="interSub">RESULTADOS DA PRIMEIRA FASE</div>
+  <div class="inter-stats">
+    <div class="inter-stat">
+      <div class="lbl">TEMPO</div>
+      <div class="val" id="interTempo">1:30</div>
+    </div>
+    <div class="inter-stat">
+      <div class="lbl">ACERTOS</div>
+      <div class="val green" id="interAcertos">0</div>
+    </div>
+    <div class="inter-stat">
+      <div class="lbl">ERROS</div>
+      <div class="val red" id="interErros">0</div>
+    </div>
+  </div>
+  <div id="interQuestion" style="font-size:14px;color:#aef;letter-spacing:.1em;margin-bottom:28px;opacity:.85;">Deseja continuar para a FASE 2?</div>
+  <div class="inter-btns">
+    <button id="interBtnYes" class="ibtn ibtn-yes" onclick="acceptPhase2()">&#9654; SIM, FASE 2</button>
+    <button class="ibtn ibtn-no"  onclick="declinePhase2()">&#9632; ENCERRAR</button>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="screen" id="goScreen" style="display:none">
+  <h1>&#9733; UFO INVASION &#9733;</h1>
+  <div class="sub" id="goReason" style="font-size:18px;opacity:1;color:#ffe600;">MISSAO ENCERRADA</div>
+  <div style="background:linear-gradient(150deg,#000e1f,#001830);border:2px solid #0ff;border-radius:10px;padding:24px 56px;text-align:center;box-shadow:0 0 28px rgba(0,255,255,0.3);margin-bottom:32px;">
+    <div style="font-size:9px;color:#0cc;letter-spacing:.15em;opacity:.75;margin-bottom:8px;">RESULTADO FINAL</div>
+    <div style="font-size:12px;color:#aff;letter-spacing:.1em;margin-bottom:4px;">PONTUACAO</div>
+    <div id="goScore" style="font-size:44px;font-weight:bold;color:#ffe600;text-shadow:0 0 18px #ffe600,0 0 36px #ff8800;letter-spacing:.07em;margin-bottom:16px;">0</div>
+    <div style="display:flex;gap:40px;justify-content:center;align-items:flex-start;">
+      <div>
+        <div style="font-size:12px;color:#aff;letter-spacing:.1em;margin-bottom:4px;">ACERTOS</div>
+        <div id="goWords" style="font-size:44px;font-weight:bold;color:#22ff88;text-shadow:0 0 18px #22ff88,0 0 36px #00aa55;letter-spacing:.07em;">0</div>
+      </div>
+      <div>
+        <div style="font-size:12px;color:#aff;letter-spacing:.1em;margin-bottom:4px;">ERROS</div>
+        <div id="goWrong" style="font-size:44px;font-weight:bold;color:#ff4444;text-shadow:0 0 18px #ff4444,0 0 36px #aa0000;letter-spacing:.07em;">0</div>
+      </div>
+    </div>
+  </div>
+  <div id="goReview" style="
+    background:rgba(0,8,28,0.9);
+    border:1px solid rgba(255,68,68,0.5);
+    border-radius:10px; padding:14px 24px;
+    margin-bottom:24px; width:clamp(320px,55vw,640px);
+    max-height:160px; overflow-y:auto;
+  ">
+    <div style="font-size:10px;color:#f88;letter-spacing:.18em;opacity:.8;margin-bottom:10px;text-align:center;">PALAVRAS PARA REVISAR</div>
+    <div id="goErrorWords"></div>
+  </div>
+  <div id="goPilot" style="font-size:12px;color:#0cc;letter-spacing:.2em;margin-bottom:18px;opacity:.8;"></div>
+  <button class="btn" onclick="showPhaseScreen()">SELECIONAR FASE</button>
+</div>
+
+<script>
+// =================================================================
+//  UFO INVASION - APRENDA INGLES
+//  HTML5 Canvas + Vanilla JS | Som Web Audio API
+// =================================================================
+
+// ----- VOCABULARIO -----------------------------------------------
+var VOCAB = [
+  {pt:'Maca',en:'Apple'},{pt:'Gato',en:'Cat'},{pt:'Cachorro',en:'Dog'},
+  {pt:'Casa',en:'House'},{pt:'Agua',en:'Water'},{pt:'Sol',en:'Sun'},
+  {pt:'Lua',en:'Moon'},{pt:'Livro',en:'Book'},{pt:'Escola',en:'School'},
+  {pt:'Flor',en:'Flower'},{pt:'Carro',en:'Car'},{pt:'Peixe',en:'Fish'},
+  {pt:'Passaro',en:'Bird'},{pt:'Arvore',en:'Tree'},{pt:'Fogo',en:'Fire'},
+  {pt:'Terra',en:'Earth'},{pt:'Vento',en:'Wind'},{pt:'Chuva',en:'Rain'},
+  {pt:'Neve',en:'Snow'},{pt:'Mar',en:'Sea'},{pt:'Rio',en:'River'},
+  {pt:'Montanha',en:'Mountain'},{pt:'Estrela',en:'Star'},{pt:'Ceu',en:'Sky'},
+  {pt:'Noite',en:'Night'},{pt:'Dia',en:'Day'},{pt:'Amor',en:'Love'},
+  {pt:'Amigo',en:'Friend'},{pt:'Comida',en:'Food'},{pt:'Pao',en:'Bread'},
+  {pt:'Leite',en:'Milk'},{pt:'Mesa',en:'Table'},{pt:'Cadeira',en:'Chair'},
+  {pt:'Porta',en:'Door'},{pt:'Janela',en:'Window'},{pt:'Coracao',en:'Heart'},
+  {pt:'Mao',en:'Hand'},{pt:'Olho',en:'Eye'},{pt:'Tempo',en:'Time'},
+  {pt:'Aviao',en:'Airplane'},{pt:'Barco',en:'Boat'},{pt:'Trem',en:'Train'},
+  {pt:'Cidade',en:'City'},{pt:'Pais',en:'Country'},{pt:'Mundo',en:'World'},
+  {pt:'Musica',en:'Music'},{pt:'Arte',en:'Art'},{pt:'Jogo',en:'Game'},
+  {pt:'Sonho',en:'Dream'},{pt:'Paz',en:'Peace'}
+];
+
+// ----- FRASES DO ALIENIGENA PROVOCADOR ---------------------------
+var TAUNTS = [
+  'Voce nunca vai aprender ingles!',
+  'Minha nave e maior que seu cerebro!',
+  'Ate minha avo acerta mais rapido...',
+  'Isso e ingles? Parece klingo pra voce!',
+  'Trocar de planeta seria mais facil!',
+  'Continue assim e dominamos a Terra!',
+  'Aprendi ingles em 5 minutos. E voce?',
+  'Que mira... de olhos fechados?',
+  'Tenta com a outra mao!',
+  'Nem minha sonda acertaria tao pouco!',
+  'Voce chama isso de pontaria?',
+  'Meus filhotes jogam melhor dormindo!',
+  'Essa fase eh facil... pra todos menos voce!',
+  'Ainda aqui? Que paciencia...',
+  'Desista. Vira astronauta nao vai rolar!'
+];
+
+// Copia imutavel do vocabulario padrao
+var VOCAB_DEFAULT = VOCAB.slice();
+
+// ----- EXPRESSOES IDIOMATICAS (NAVE CHEFE) -----------------------
+var IDIOMS = [
+  {phrase:'Raining cats and ___',    key:'dogs',    wrong:['fish','frogs','birds']},
+  {phrase:'Break a ___!',            key:'leg',     wrong:['arm','neck','bone']},
+  {phrase:'Spill the ___',           key:'beans',   wrong:['milk','tea','soup']},
+  {phrase:'Bite the ___',            key:'bullet',  wrong:['dust','bone','cake']},
+  {phrase:'Nail on the ___',         key:'head',    wrong:['wall','top','tip']},
+  {phrase:'Piece of ___',            key:'cake',    wrong:['pie','art','work']},
+  {phrase:'Ball is in your ___',     key:'court',   wrong:['hands','field','side']},
+  {phrase:'Under the ___',           key:'weather', wrong:['moon','sun','radar']},
+  {phrase:'Cat out of the ___',      key:'bag',     wrong:['house','box','room']},
+  {phrase:'Arm and a ___',           key:'leg',     wrong:['hand','foot','back']},
+  {phrase:'Burn the midnight ___',   key:'oil',     wrong:['candle','lamp','fire']},
+  {phrase:'Beat around the ___',     key:'bush',    wrong:['point','tree','topic']},
+  {phrase:'The last ___',            key:'straw',   wrong:['drop','word','chance']},
+  {phrase:'Hit the ___',             key:'road',    wrong:['gym','sack','wall']},
+  {phrase:'Kill two birds one ___',  key:'stone',   wrong:['shot','arrow','throw']}
+];
+
+// ----- VOCABULARIO FASE 2 — FRASES CONTEXTUAIS -------------------
+var VOCAB_PHASE2 = [
+  // Hotel — checkout
+  {pt:'Conta',         ptFrase:'Por favor traga minha conta',     en:'Please bring my bill',      enigma:'bill'},
+  {pt:'Quarto',        ptFrase:'Meu quarto foi perfeito',          en:'My room was perfect',        enigma:'room'},
+  {pt:'Chave',         ptFrase:'Aqui esta a chave',                en:'Here is the key',            enigma:'key'},
+  {pt:'Bagagem',       ptFrase:'Ajuda com minha bagagem',          en:'Help with my luggage',       enigma:'luggage'},
+  {pt:'Reserva',       ptFrase:'Tenho uma reserva feita',          en:'I have a reservation',       enigma:'reservation'},
+  {pt:'Cafe da Manha', ptFrase:'O cafe da manha foi otimo',        en:'Breakfast was very good',    enigma:'Breakfast'},
+  {pt:'Gorjeta',       ptFrase:'Pode ficar com a gorjeta',         en:'Keep the tip thanks',        enigma:'tip'},
+  {pt:'Recibo',        ptFrase:'Me de um recibo por favor',        en:'Give me a receipt',          enigma:'receipt'},
+  {pt:'Horario',       ptFrase:'Que horas e o checkout',           en:'What time is checkout',      enigma:'checkout'},
+  {pt:'Piscina',       ptFrase:'A piscina estava bem fria',        en:'The pool was cold',          enigma:'pool'},
+  {pt:'Toalha',        ptFrase:'Preciso de uma toalha limpa',      en:'Need a clean towel',         enigma:'towel'},
+  {pt:'Estacionamento',ptFrase:'Onde fica o estacionamento aqui',  en:'Where is the parking',       enigma:'parking'},
+  // Restaurante — pedido de comida
+  {pt:'Cardapio',      ptFrase:'Posso ver o cardapio por favor',   en:'Can I see the menu',         enigma:'menu'},
+  {pt:'Mesa',          ptFrase:'Mesa para dois por favor',         en:'Table for two please',       enigma:'Table'},
+  {pt:'Garcom',        ptFrase:'Com licenca onde esta o garcom',   en:'Excuse me the waiter',       enigma:'waiter'},
+  {pt:'Prato',         ptFrase:'Este prato esta muito delicioso',  en:'This dish is delicious',     enigma:'dish'},
+  {pt:'Bebida',        ptFrase:'Que bebidas voces tem aqui',       en:'What drinks do you have',    enigma:'drinks'},
+  {pt:'Sobremesa',     ptFrase:'Tem sobremesa disponivel hoje',    en:'Any dessert for tonight',    enigma:'dessert'},
+  {pt:'Cheque',        ptFrase:'Por favor traga o cheque',         en:'Bring the check please',     enigma:'check'},
+  {pt:'Sal',           ptFrase:'Por favor me passe o sal',         en:'Pass me the salt',           enigma:'salt'},
+  {pt:'Vinho',         ptFrase:'Uma garrafa de vinho tinto',       en:'One bottle of wine',         enigma:'wine'},
+  {pt:'Alergia',       ptFrase:'Tenho alergia a alguns alimentos', en:'I have food allergies',      enigma:'allergies'},
+  {pt:'Bem Passado',   ptFrase:'Bife bem passado por favor',       en:'Well done steak please',     enigma:'done'},
+  {pt:'Vegetariano',   ptFrase:'Tem opcao vegetariana no menu',    en:'Any vegetarian option here', enigma:'vegetarian'},
+  {pt:'Pedido',        ptFrase:'Posso fazer meu pedido agora',     en:'Can I order now',            enigma:'order'}
+];
+
+// Vocabulario base da fase 1 (trocavel por vocab personalizado)
+var vocabPhase1Base = VOCAB_DEFAULT;
+
+// ----- CANVAS ----------------------------------------------------
+var canvas = document.getElementById('c');
+var ctx    = canvas.getContext('2d');
+
+function resize(){
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  if(state==='playing'){
+    P.baseY = canvas.height - BASE_MARGIN;
+    if(!P.maneuver) P.y = P.baseY;
+  }
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ----- CONSTANTES ------------------------------------------------
+var BASE_MARGIN  = 85;
+var GAME_TOP     = 230;
+var E_RAD        = 48;   // raio visual/colisao das naves (48 = dobro de 24)
+var P_RAD        = 20;
+var BULLET_SPD   = 14;
+var SHOOT_CD_MAX = 16;
+var MAX_ENEMIES  = 9;  // limite absoluto; usado como teto — valor real: 4 + speedLevel
+var MANEUVER_DUR = 88;
+var WIN_HITS     = 15;       // acertos para ganhar
+var GAME_SEC     = 180;      // duracao em segundos (3 min)
+
+var SPD_TBL = [0, 0.8, 1.4, 2.2, 3.1, 4.3];
+
+// ----- JOGADOR / PERSISTENCIA -----------------------------------
+var playerName    = '';
+var phaseStartScore = 0;
+var UNLOCK_P2_PTS = 300;   // pontos fase 1 para desbloquear fase 2
+var UNLOCK_P3_PTS = 500;   // pontos fase 2 para desbloquear fase 3
+function getBest(ph){ return parseInt(localStorage.getItem('ufo_best_p'+ph)||'0',10); }
+function saveBest(ph,sc){ if(sc>getBest(ph)) localStorage.setItem('ufo_best_p'+ph,String(sc)); }
+function isUnlocked(ph){
+  if(ph===1) return true;
+  if(ph===2) return getBest(1)>=UNLOCK_P2_PTS;
+  if(ph===3) return getBest(2)>=UNLOCK_P3_PTS;
+  return false;
+}
+
+// ----- ESTADO ----------------------------------------------------
+var state        = 'menu';
+var score        = 0;
+var lives        = 3;
+var speedLevel   = 1;
+var target       = null;
+var correctOnScr = false;
+var wordPool     = [];
+var correctHits  = 0;
+var wrongHits    = 0;
+var wrongWords   = [];   // pares {pt, en} das palavras que geraram erro
+var streak       = 0;
+var frame        = 0;
+var spawnTimer   = 0;
+var timeLeft     = GAME_SEC;   // contagem regressiva em segundos
+var frameClock   = 0;          // acumula frames para decrementar timeLeft
+var phase        = 1;          // fase atual (1 ou 2)
+var phaseAnnounce= 0;          // frames restantes do overlay "FASE 2"
+var hintVisible  = true;       // dica de frase PT visível na fase 2
+
+// ----- NAVE CHEFE ------------------------------------------------
+var bossShip = {
+  active:false, x:0, y:-200, targetY:0,
+  health:3, maxHealth:3, idiom:null,
+  optionShips:[], timer:0, maxTimer:1400,
+  enterDone:false, angle:0, flashTimer:0,
+  nextAt:8    // dispara após este nº de acertos
+};
+var bossAnnounce = 0;
+
+// ----- JOGADOR ---------------------------------------------------
+var P = { x:0, y:0, baseY:0, vx:0, shootCD:0, maneuver:null };
+
+// ----- ESTRELAS --------------------------------------------------
+var stars = [];
+function initStars(){
+  stars = [];
+  for(var i=0;i<220;i++){
+    stars.push({ x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+                 r:Math.random()*1.6+0.3, a:0.2+Math.random()*0.7,
+                 tw:Math.random()*Math.PI*2, spd:0.06+Math.random()*0.18 });
+  }
+}
+initStars();
+
+// Estrelas coloridas da nebulosa (fase 2)
+var nebulaStars = [];
+var NEBULA_COLORS = ['#ff44ff','#6644ff','#44aaff','#aa44ff','#44ffcc','#ff4488'];
+// Estrelas douradas (fase 3)
+var goldStars = [];
+var GOLD_COLORS = ['#ffaa00','#ffcc44','#ff8800','#ffdd88','#ffd000','#ff6600'];
+function initNebulaStars(){
+  nebulaStars = [];
+  for(var i=0;i<100;i++){
+    nebulaStars.push({
+      x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+      r:0.8+Math.random()*3.5,
+      color:NEBULA_COLORS[Math.floor(Math.random()*NEBULA_COLORS.length)],
+      tw:Math.random()*Math.PI*2,
+      spd:0.04+Math.random()*0.12,
+      pulse:0.4+Math.random()*0.6
+    });
+  }
+}
+
+function initGoldStars(){
+  goldStars = [];
+  for(var i=0;i<110;i++){
+    goldStars.push({
+      x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+      r:0.7+Math.random()*3.2,
+      color:GOLD_COLORS[Math.floor(Math.random()*GOLD_COLORS.length)],
+      tw:Math.random()*Math.PI*2,
+      spd:0.04+Math.random()*0.14,
+      pulse:0.3+Math.random()*0.7
+    });
+  }
+}
+
+// ----- ENTIDADES -------------------------------------------------
+var bullets=[]; var enemies=[]; var particles=[]; var feedbacks=[];
+
+// ----- ALIENIGENA PROVOCADOR -------------------------------------
+var taunter = {
+  visible:false, x:0, y:0, flip:false,
+  phrase:'', timer:0, nextApp:200
+};
+
+function taunterUpdate(){
+  if(!taunter.visible){
+    taunter.nextApp--;
+    if(taunter.nextApp<=0){
+      taunter.visible = true;
+      var corner = Math.floor(Math.random()*4);
+      var gameH  = P.baseY - GAME_TOP;
+      taunter.flip = (corner%2===1);
+      taunter.x    = taunter.flip ? canvas.width-70 : 70;
+      taunter.y    = GAME_TOP + gameH*(corner<2?0.38:0.72);
+      taunter.phrase = TAUNTS[Math.floor(Math.random()*TAUNTS.length)];
+      taunter.timer  = 320 + Math.floor(Math.random()*240);
+      playAlienVoice(); // voz alienigena ao aparecer
+    }
+  } else {
+    taunter.timer--;
+    if(taunter.timer<=0){
+      taunter.visible  = false;
+      taunter.nextApp  = 280 + Math.floor(Math.random()*280);
+    }
+  }
+}
+
+function taunterDraw(){
+  if(!taunter.visible) return;
+  var tx = taunter.x;
+  var ty = taunter.y + Math.sin(frame*0.055)*5;
+  var alp = 1;
+  if(taunter.timer > 300) alp = (320-taunter.timer)/20;
+  if(taunter.timer < 20)  alp = taunter.timer/20;
+  alp = Math.max(0,Math.min(1,alp));
+
+  // Aura roxa imponente
+  ctx.save();
+  ctx.globalAlpha = alp * 0.16;
+  var aura = ctx.createRadialGradient(tx, ty, 8, tx, ty, 130);
+  aura.addColorStop(0,'#8800ff'); aura.addColorStop(1,'transparent');
+  ctx.fillStyle = aura;
+  ctx.beginPath(); ctx.arc(tx, ty, 130, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.globalAlpha = alp;
+  ctx.translate(tx, ty);
+  ctx.scale(taunter.flip ? -2.8 : 2.8, 2.8);
+
+  var f = frame;
+  var wa = Math.sin(f*0.08)*0.4;
+
+  // ── CAPA FLUTUANTE ───────────────────────────────────────────────
+  var cw = Math.sin(f*0.06)*3;
+  ctx.fillStyle='#160028';
+  ctx.beginPath();
+  ctx.moveTo(-14, 6);
+  ctx.bezierCurveTo(-18,26,-20+cw,52,-12+cw*0.5,68);
+  ctx.lineTo(12-cw*0.5,68);
+  ctx.bezierCurveTo(20-cw,52,18,26,14,6);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(100,0,220,0.35)'; ctx.lineWidth=1; ctx.stroke();
+  // listras douradas da capa
+  ctx.strokeStyle='rgba(200,155,0,0.45)'; ctx.lineWidth=0.8;
+  ctx.beginPath(); ctx.moveTo(-9,10); ctx.lineTo(-8+cw*0.3,63); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(9,10);  ctx.lineTo(8-cw*0.3,63);  ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-9,36); ctx.lineTo(9,36);          ctx.stroke();
+
+  // ── UNIFORME / CORPO ─────────────────────────────────────────────
+  var bg = ctx.createLinearGradient(-14,0,14,0);
+  bg.addColorStop(0,'#1c003c'); bg.addColorStop(0.4,'#280055'); bg.addColorStop(1,'#1c003c');
+  ctx.fillStyle=bg;
+  ctx.beginPath();
+  ctx.moveTo(-13,6);
+  ctx.bezierCurveTo(-14,18,-12,34,-10,44);
+  ctx.lineTo(10,44);
+  ctx.bezierCurveTo(12,34,14,18,13,6);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(130,50,255,0.55)'; ctx.lineWidth=0.9; ctx.stroke();
+
+  // ── OMBREIRAS DOURADAS ───────────────────────────────────────────
+  ctx.fillStyle='#c8a000';
+  ctx.beginPath(); ctx.ellipse(-17,3,8,4.5,-0.2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#ffe040';
+  ctx.beginPath(); ctx.ellipse(-17,3,5,2.5,-0.2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#ff7700';
+  for(var ep=0;ep<3;ep++){ ctx.beginPath(); ctx.arc(-21+ep*4,3,1.4,0,Math.PI*2); ctx.fill(); }
+
+  ctx.fillStyle='#c8a000';
+  ctx.beginPath(); ctx.ellipse(17,3,8,4.5,0.2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#ffe040';
+  ctx.beginPath(); ctx.ellipse(17,3,5,2.5,0.2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#ff7700';
+  for(var ep=0;ep<3;ep++){ ctx.beginPath(); ctx.arc(13+ep*4,3,1.4,0,Math.PI*2); ctx.fill(); }
+
+  // ── MEDALHAS ─────────────────────────────────────────────────────
+  var mc=['#ffd700','#c0c0c0','#cd7f32','#ff4444','#4488ff'];
+  for(var m=0;m<5;m++){
+    var mx=-10+m*5, my=17;
+    ctx.fillStyle=mc[m]; ctx.beginPath(); ctx.arc(mx,my,2.8,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,0.5)'; ctx.lineWidth=0.5; ctx.stroke();
+    ctx.fillStyle=mc[m]; ctx.fillRect(mx-2,my-7,3.5,5);
+  }
+
+  // ── INSÍGNIA DE COMANDANTE (estrela) ─────────────────────────────
+  ctx.fillStyle='#ffe040';
+  ctx.shadowColor='#ffcc00'; ctx.shadowBlur=6;
+  ctx.save(); ctx.translate(0,30);
+  for(var s=0;s<5;s++){
+    ctx.rotate((Math.PI*2)/5);
+    ctx.beginPath(); ctx.moveTo(0,-5); ctx.lineTo(1.2,0); ctx.lineTo(0,5);
+    ctx.lineTo(-1.2,0); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore(); ctx.shadowBlur=0;
+
+  // ── BRACOS COM MANGAS ────────────────────────────────────────────
+  ctx.strokeStyle='#280055'; ctx.lineWidth=5; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-13,12); ctx.lineTo(-24,26+wa*9); ctx.stroke();
+  ctx.strokeStyle='#36006e';
+  ctx.beginPath(); ctx.moveTo(-24,26+wa*9); ctx.lineTo(-29,38+wa*5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(13,12);  ctx.lineTo(24,26-wa*9); ctx.stroke();
+  ctx.strokeStyle='#36006e';
+  ctx.beginPath(); ctx.moveTo(24,26-wa*9); ctx.lineTo(29,38-wa*5); ctx.stroke();
+  // Luvas / maos (3 dedos)
+  var gloves=[[-29,38+wa*5],[29,38-wa*5]];
+  for(var g=0;g<2;g++){
+    var gx=gloves[g][0],gy=gloves[g][1];
+    ctx.fillStyle='#160028'; ctx.beginPath(); ctx.arc(gx,gy,4,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#5500bb'; ctx.lineWidth=1;
+    for(var fi=-1;fi<=1;fi++){
+      ctx.beginPath(); ctx.moveTo(gx+fi*2.5,gy-2); ctx.lineTo(gx+fi*3,gy-8); ctx.stroke();
+    }
+  }
+
+  // ── CETRO HOLOGRAFICO (mao esq) ───────────────────────────────────
+  ctx.strokeStyle='#3a00aa'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(-29,38+wa*5); ctx.lineTo(-25,12); ctx.stroke();
+  var op=3.2+Math.sin(f*0.22)*1.2;
+  ctx.fillStyle='#9900ff'; ctx.shadowColor='#9900ff'; ctx.shadowBlur=10;
+  ctx.beginPath(); ctx.arc(-25,10,op,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(200,140,255,0.55)';
+  ctx.beginPath(); ctx.arc(-26.5,8,1.4,0,Math.PI*2); ctx.fill();
+
+  // ── PESCOCO ──────────────────────────────────────────────────────
+  ctx.fillStyle='#2a0050';
+  ctx.beginPath(); ctx.rect(-3.5,-4,7,10); ctx.fill();
+
+  // ── CABECA (cranio alto, queixo estreito) ─────────────────────────
+  var hg=ctx.createRadialGradient(-3,-26,1,0,-22,17);
+  hg.addColorStop(0,'#380866'); hg.addColorStop(0.6,'#230450'); hg.addColorStop(1,'#180030');
+  ctx.fillStyle=hg;
+  ctx.beginPath(); ctx.ellipse(0,-24,14,20,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='rgba(140,60,255,0.5)'; ctx.lineWidth=0.9; ctx.stroke();
+
+  // ── CAPACETE / CRISTA DOURADA ─────────────────────────────────────
+  ctx.fillStyle='#18002e';
+  ctx.beginPath();
+  ctx.moveTo(-14,-30);
+  ctx.bezierCurveTo(-14,-40,-7,-44,0,-44);
+  ctx.bezierCurveTo(7,-44,14,-40,14,-30);
+  ctx.bezierCurveTo(10,-27,-10,-27,-14,-30); ctx.fill();
+  ctx.strokeStyle='#c8a000'; ctx.lineWidth=1.4;
+  ctx.beginPath();
+  ctx.moveTo(-13,-31);
+  ctx.bezierCurveTo(-13,-39,-6,-43,0,-43);
+  ctx.bezierCurveTo(6,-43,13,-39,13,-31);
+  ctx.stroke();
+  // Tres espigoes da crista
+  ctx.fillStyle='#c8a000';
+  for(var cs=-1;cs<=1;cs++){
+    ctx.beginPath();
+    ctx.moveTo(cs*5-2,-42); ctx.lineTo(cs*5,-51); ctx.lineTo(cs*5+2,-42);
+    ctx.closePath(); ctx.fill();
+  }
+
+  // ── OLHOS — frestas reptilianas, alaranjados ──────────────────────
+  ctx.fillStyle='#08000e';
+  ctx.beginPath(); ctx.ellipse(-6,-25,6.5,4,-0.15,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(6,-25,6.5,4,0.15,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#ff3300';
+  ctx.shadowColor='#ff1a00'; ctx.shadowBlur=9;
+  ctx.beginPath(); ctx.ellipse(-6,-25,4.5,2.5,-0.15,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(6,-25,4.5,2.5,0.15,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#180000';
+  ctx.beginPath(); ctx.ellipse(-6,-25,1.2,3.2,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(6,-25,1.2,3.2,0,0,Math.PI*2); ctx.fill();
+  // brilho
+  ctx.fillStyle='rgba(255,100,60,0.55)';
+  ctx.beginPath(); ctx.arc(-8,-27,1.1,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(4,-27,1.1,0,Math.PI*2); ctx.fill();
+
+  // ── MONOCULO DOURADO ──────────────────────────────────────────────
+  ctx.strokeStyle='rgba(200,155,0,0.7)'; ctx.lineWidth=0.9;
+  ctx.beginPath(); ctx.arc(-6,-25,7.5,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle='rgba(200,155,0,0.3)'; ctx.lineWidth=0.5;
+  ctx.beginPath(); ctx.moveTo(-6+7.5,-25); ctx.lineTo(-6+11,-22); ctx.stroke();
+
+  // ── NARIZ (crista discreta) ───────────────────────────────────────
+  ctx.fillStyle='rgba(60,10,70,0.7)';
+  ctx.beginPath(); ctx.moveTo(0,-18); ctx.lineTo(-2,-14); ctx.lineTo(2,-14); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#08000e';
+  ctx.beginPath(); ctx.ellipse(-1.8,-13,1.3,0.9,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(1.8,-13,1.3,0.9,0,0,Math.PI*2); ctx.fill();
+
+  // ── BOCA — sorriso desdenhoso ─────────────────────────────────────
+  ctx.strokeStyle='rgba(170,50,170,0.7)'; ctx.lineWidth=1.4; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-7,-8); ctx.bezierCurveTo(-3,-6,3,-6,7,-9); ctx.stroke();
+  ctx.fillStyle='rgba(210,190,230,0.65)';
+  ctx.beginPath(); ctx.rect(-5,-9,2.8,1.4); ctx.fill();
+  ctx.beginPath(); ctx.rect(-1,-8.5,2.2,1.4); ctx.fill();
+
+  ctx.restore();
+
+  // Balao de fala
+  speechBubble(tx+(taunter.flip?-145:145), ty-80, taunter.phrase, taunter.flip, alp);
+}
+
+function speechBubble(bx, by, text, fromRight, alp){
+  ctx.save();
+  ctx.globalAlpha = alp;
+  ctx.font = 'bold 16px Courier New';
+
+  // quebra de linha automatica
+  var words = text.split(' ');
+  var lines = []; var line = '';
+  var maxW = 220;
+  for(var i=0;i<words.length;i++){
+    var test = line+(line?' ':'')+words[i];
+    if(ctx.measureText(test).width>maxW && line){ lines.push(line); line=words[i]; }
+    else { line=test; }
+  }
+  lines.push(line);
+
+  var lh=22; var pw=maxW+20; var ph=lines.length*lh+18;
+  var px = fromRight ? bx-pw-8 : bx+8;
+  var py = by-ph/2;
+
+  // fundo do balao
+  ctx.fillStyle='rgba(255,255,220,0.97)';
+  ctx.strokeStyle='#33bb4a'; ctx.lineWidth=3;
+  var r=10;
+  ctx.beginPath();
+  ctx.moveTo(px+r,py); ctx.lineTo(px+pw-r,py);
+  ctx.quadraticCurveTo(px+pw,py,px+pw,py+r);
+  ctx.lineTo(px+pw,py+ph-r);
+  ctx.quadraticCurveTo(px+pw,py+ph,px+pw-r,py+ph);
+  ctx.lineTo(px+r,py+ph);
+  ctx.quadraticCurveTo(px,py+ph,px,py+ph-r);
+  ctx.lineTo(px,py+r);
+  ctx.quadraticCurveTo(px,py,px+r,py);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // texto
+  ctx.fillStyle='#111';
+  ctx.textAlign='left'; ctx.textBaseline='top';
+  for(var i=0;i<lines.length;i++){
+    ctx.fillText(lines[i], px+10, py+9+i*lh);
+  }
+  ctx.restore();
+}
+
+// ----- NAVE CHEFE: SPAWN / UPDATE / DRAW -------------------------
+function spawnBossShip(){
+  if(bossShip.active) return;
+  bossShip.active    = true;
+  bossShip.x         = canvas.width/2;
+  bossShip.y         = -200;
+  bossShip.targetY   = GAME_TOP + 72;
+  bossShip.health    = 3;
+  bossShip.maxHealth = 3;
+  bossShip.enterDone = false;
+  bossShip.timer     = bossShip.maxTimer;
+  bossShip.angle     = 0;
+  bossShip.flashTimer= 0;
+  bossShip.idiom     = IDIOMS[Math.floor(Math.random()*IDIOMS.length)];
+  bossAnnounce       = 130;
+
+  // Atualiza billboard com a expressão idiomática
+  document.getElementById('bbLabel').textContent = 'COMPLETE A EXPRESSAO';
+  document.getElementById('bbWord').textContent  = bossShip.idiom.phrase;
+  document.getElementById('bbPhrase').textContent= 'Qual palavra completa a expressao?';
+  document.getElementById('bbHintToggle').style.display='none';
+
+  // Opções embaralhadas (1 correta + 3 erradas)
+  var opts = [bossShip.idiom.key].concat(bossShip.idiom.wrong.slice(0,3));
+  for(var i=opts.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1)); var t=opts[i]; opts[i]=opts[j]; opts[j]=t;
+  }
+  bossShip.optionShips = [];
+  var spacing = (canvas.width-120)/(opts.length-1);
+  for(var i=0;i<opts.length;i++){
+    bossShip.optionShips.push({
+      x:60+i*spacing, y:-80-i*55,
+      targetY: bossShip.targetY+100,
+      word:opts[i], isAnswer:opts[i]===bossShip.idiom.key,
+      alive:true, phase:Math.random()*Math.PI*2, angle:0
+    });
+  }
+}
+
+function bossUpdate(){
+  if(!bossShip.active) return;
+  if(bossAnnounce>0) bossAnnounce--;
+
+  // Entrada
+  if(!bossShip.enterDone){
+    bossShip.y += (bossShip.targetY - bossShip.y)*0.06;
+    if(Math.abs(bossShip.y-bossShip.targetY)<2){ bossShip.y=bossShip.targetY; bossShip.enterDone=true; }
+    for(var i=0;i<bossShip.optionShips.length;i++){
+      var os=bossShip.optionShips[i];
+      if(os.alive) os.y += (os.targetY-os.y)*0.055;
+    }
+    return;
+  }
+
+  bossShip.angle += 0.018;
+  bossShip.timer--;
+  if(bossShip.flashTimer>0) bossShip.flashTimer--;
+  bossShip.y = bossShip.targetY + Math.sin(frame*0.04)*9;
+
+  for(var i=0;i<bossShip.optionShips.length;i++){
+    var os=bossShip.optionShips[i];
+    if(!os.alive) continue;
+    os.phase+=0.025; os.angle+=0.025;
+    os.y = os.targetY + Math.sin(os.phase)*10;
+  }
+
+  // Colisao balas x naves-opcao
+  outer3:
+  for(var bi=bullets.length-1;bi>=0;bi--){
+    var b=bullets[bi];
+    for(var oi=0;oi<bossShip.optionShips.length;oi++){
+      var os=bossShip.optionShips[oi];
+      if(!os.alive) continue;
+      var dx=b.x-os.x, dy=b.y-os.y, rr=(5+E_RAD*0.68);
+      if(dx*dx+dy*dy < rr*rr){
+        bullets.splice(bi,1);
+        os.alive=false;
+        if(os.isAnswer){
+          bossShip.health--;
+          bossShip.flashTimer=22;
+          playExplosion();
+          burst(os.x,os.y,22,'#ff8800',5); burst(os.x,os.y,10,'#ffffff',3);
+          correctHits++; streak++;
+          var bbonus=200*speedLevel; updateScore(score+bbonus,true);
+          addFB('ACERTOU! BOSS -1 HP +'+bbonus,'#ffcc00',bossShip.x,bossShip.y-70);
+          // Limpa TODAS as naves-opcao para nova rodada
+          for(var k=0;k<bossShip.optionShips.length;k++) bossShip.optionShips[k].alive=false;
+          if(bossShip.health<=0){ bossDestroyed(); }
+          else { setTimeout(respawnBossOptions, 900); }
+        } else {
+          burst(os.x,os.y,10,'#ff4400',3);
+          addFB('ERRADO!','#ff4400',os.x,os.y-38);
+          // Apenas esta nave volta
+          (function(ship){ setTimeout(function(){
+            if(bossShip.active&&bossShip.health>0){ ship.alive=true; ship.y=ship.targetY-60; }
+          }, 500); })(os);
+        }
+        continue outer3;
+      }
+    }
+  }
+
+  if(bossShip.timer<=0){
+    addFB('BOSS ESCAPOU!','#ff8800',bossShip.x,bossShip.y);
+    burst(bossShip.x,bossShip.y,20,'#ff6600',4);
+    bossShip.active=false;
+    bossShip.nextAt=correctHits+8;
+    restoreBillboard();
+  }
+}
+
+function respawnBossOptions(){
+  if(!bossShip.active||bossShip.health<=0) return;
+  for(var i=0;i<bossShip.optionShips.length;i++){
+    if(!bossShip.optionShips[i].alive){
+      bossShip.optionShips[i].alive=true;
+      bossShip.optionShips[i].y=bossShip.optionShips[i].targetY-70;
+    }
+  }
+}
+
+function bossDestroyed(){
+  var bonus=600*speedLevel;
+  updateScore(score+bonus,true);
+  addFB('BOSS DESTRUIDO! +'+bonus,'#ffe600',bossShip.x,bossShip.y-50);
+  burst(bossShip.x,bossShip.y,60,'#ff8800',7);
+  burst(bossShip.x,bossShip.y,30,'#ffffff',5);
+  burst(bossShip.x,bossShip.y,20,'#ffcc00',6);
+  playExplosion();
+  setTimeout(function(){ if(AC) playExplosion(); },280);
+  bossShip.active=false;
+  bossShip.nextAt=correctHits+8;
+  restoreBillboard();
+}
+
+function restoreBillboard(){
+  var lbl = phase===3 ? 'ACERTE O CART\xc3O CORRETO' : phase===2 ? 'ENCONTRE A FRASE EM INGLES' : 'ENCONTRE A TRADUCAO EM INGLES';
+  document.getElementById('bbLabel').textContent = lbl;
+  if(target){
+    var el=document.getElementById('bbWord');
+    el.textContent=target.pt.toUpperCase();
+    var hint=target.ptFrase?'"'+target.ptFrase+'"':'"'+target.en+'"';
+    document.getElementById('bbPhrase').textContent=hint;
+  }
+  applyHintVisibility();
+}
+
+function drawBoss(){
+  if(!bossShip.active) return;
+
+  // Nave boss (grande, central)
+  ctx.save();
+  ctx.translate(bossShip.x, bossShip.y);
+  ctx.rotate(bossShip.angle);
+  var br=E_RAD*2.0;
+  var fl2=bossShip.flashTimer>0&&Math.floor(bossShip.flashTimer/3)%2===0;
+
+  ctx.globalAlpha=0.18+0.07*Math.sin(frame*0.08);
+  var ba=ctx.createRadialGradient(0,0,br*0.3,0,0,br*1.9);
+  ba.addColorStop(0,fl2?'#ffffff':'#ff6600'); ba.addColorStop(1,'transparent');
+  ctx.fillStyle=ba; ctx.beginPath(); ctx.arc(0,0,br*1.9,0,Math.PI*2); ctx.fill();
+  ctx.globalAlpha=1;
+
+  ctx.fillStyle=fl2?'#ffaa44':'#3a0a00';
+  ctx.strokeStyle=fl2?'#ffffff':'#ff6600'; ctx.lineWidth=3;
+  ctx.shadowColor='#ff4400'; ctx.shadowBlur=24;
+  ctx.beginPath(); ctx.ellipse(0,4,br,br*0.42,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur=0;
+  ctx.fillStyle=fl2?'#ff8800':'#5a1500';
+  ctx.strokeStyle=fl2?'#ffffff':'#ff6600'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.ellipse(0,0,br*0.62,br*0.5,0,Math.PI,Math.PI*2); ctx.fill(); ctx.stroke();
+
+  for(var i=0;i<9;i++){
+    var la=(i/9)*Math.PI*2+bossShip.angle*2.5;
+    var hue=(frame*4+i*40)%360;
+    ctx.fillStyle='hsl('+hue+',100%,70%)';
+    ctx.shadowColor='hsl('+hue+',100%,70%)'; ctx.shadowBlur=12; ctx.globalAlpha=0.9;
+    ctx.beginPath(); ctx.arc(Math.cos(la)*br*0.73,Math.sin(la)*br*0.27,5,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1; ctx.shadowBlur=0;
+  ctx.restore();
+
+  // Barra de HP
+  ctx.save();
+  var bary=bossShip.y+br*0.42+18, barW=130, barH=11, barX=bossShip.x-barW/2;
+  ctx.fillStyle='rgba(0,0,0,0.75)'; ctx.fillRect(barX,bary,barW,barH);
+  var hpFrac=bossShip.health/bossShip.maxHealth;
+  var hpC=hpFrac>0.6?'#22ff44':hpFrac>0.3?'#ffcc00':'#ff2222';
+  ctx.fillStyle=hpC; ctx.shadowColor=hpC; ctx.shadowBlur=7;
+  ctx.fillRect(barX,bary,barW*hpFrac,barH); ctx.shadowBlur=0;
+  ctx.strokeStyle='rgba(255,100,0,0.8)'; ctx.lineWidth=1; ctx.strokeRect(barX,bary,barW,barH);
+  ctx.textAlign='center'; ctx.font='bold 9px Courier New'; ctx.fillStyle='#ffcc88';
+  ctx.fillText('NAVE CHEFE',bossShip.x,bary+barH+12);
+  ctx.restore();
+
+  // Naves-opcao
+  for(var i=0;i<bossShip.optionShips.length;i++){
+    var os=bossShip.optionShips[i];
+    if(!os.alive) continue;
+    var or2=E_RAD*0.72;
+    ctx.save(); ctx.translate(os.x,os.y); ctx.rotate(os.angle);
+    ctx.globalAlpha=0.12; ctx.fillStyle='#ff6600';
+    ctx.beginPath(); ctx.arc(0,0,or2+5,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
+    ctx.fillStyle='#5a0a00'; ctx.strokeStyle='#ff5500'; ctx.lineWidth=1.5;
+    ctx.shadowColor='#ff3300'; ctx.shadowBlur=8;
+    ctx.beginPath(); ctx.ellipse(0,2,or2,or2*0.38,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#7a1500'; ctx.strokeStyle='#ff5533';
+    ctx.beginPath(); ctx.ellipse(0,0,or2*0.58,or2*0.44,0,Math.PI,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur=0; ctx.restore();
+    drawBadge(os.x,os.y-or2-10,os.word);
+  }
+}
+
+// ----- INPUT -----------------------------------------------------
+var K={};
+var mouseX       = 0;
+var mouseLastMove = -100;
+var mouseBtn     = false;
+
+document.addEventListener('keydown',function(e){
+  K[e.code]=true;
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.code)>=0) e.preventDefault();
+  if(e.code==='KeyF') toggleFS();
+  if(e.code==='Enter'&&state==='gameover') startGame();
+});
+document.addEventListener('keyup',function(e){ K[e.code]=false; });
+
+document.addEventListener('mousemove',function(e){
+  mouseX = e.clientX;
+  mouseLastMove = frame;
+});
+document.addEventListener('mousedown',function(e){
+  if(e.button===0) mouseBtn=true;
+});
+document.addEventListener('mouseup',function(e){
+  if(e.button===0) mouseBtn=false;
+});
+
+// ── CONTROLES TOUCH (iPhone / Android) ──────────────────────────
+canvas.addEventListener('touchstart',function(e){
+  e.preventDefault();
+  ensureEngine();   // desbloqueia AudioContext no iOS
+  if(state!=='playing') return;
+  var t=e.touches[0];
+  mouseX=t.clientX; mouseLastMove=frame; mouseBtn=true;
+},{passive:false});
+
+canvas.addEventListener('touchmove',function(e){
+  e.preventDefault();
+  if(state!=='playing') return;
+  var t=e.touches[0];
+  mouseX=t.clientX; mouseLastMove=frame;
+},{passive:false});
+
+canvas.addEventListener('touchend',function(e){
+  e.preventDefault();
+  if(e.touches.length===0){ mouseBtn=false; }
+  else { var t=e.touches[0]; mouseX=t.clientX; mouseLastMove=frame; }
+},{passive:false});
+
+canvas.addEventListener('touchcancel',function(e){
+  e.preventDefault();
+  mouseBtn=false;
+},{passive:false});
+
+function maneuverStart(e){
+  e.preventDefault(); e.stopPropagation();
+  K['ArrowUp']=true;
+}
+function maneuverEnd(e){
+  e.preventDefault(); e.stopPropagation();
+  K['ArrowUp']=false;
+}
+function setManeuverBtn(visible){
+  document.getElementById('maneuverBtn').style.display = visible ? 'flex' : 'none';
+}
+// detecta mobile uma vez (presenca de touch)
+var isMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints>0);
+
+// ----- FULLSCREEN ------------------------------------------------
+function toggleFS(){
+  var el=document.documentElement;
+  var isFS=document.fullscreenElement||document.webkitFullscreenElement;
+  if(!isFS){ (el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen).call(el); }
+  else      { (document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen).call(document); }
+}
+['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){
+  document.addEventListener(ev,function(){
+    document.getElementById('fsBtn').textContent = (document.fullscreenElement||document.webkitFullscreenElement)?'[X]':'[_]';
+    resize();
+  });
+});
+document.getElementById('fsBtn').addEventListener('click',toggleFS);
+
+// ----- VELOCIDADE ------------------------------------------------
+document.querySelectorAll('.spd-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    speedLevel=parseInt(btn.getAttribute('data-lv'));
+    document.querySelectorAll('.spd-btn').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active');
+    for(var i=0;i<enemies.length;i++) enemies[i].speed=SPD_TBL[speedLevel]+enemies[i].spdOff;
+  });
+});
+
+// ----- PAINEL DE SOM ---------------------------------------------
+function toggleSndPanel(){
+  var p=document.getElementById('sndPanel');
+  p.style.display = p.style.display==='none' ? 'block' : 'none';
+}
+// fecha painel clicando fora
+document.addEventListener('click',function(e){
+  var p=document.getElementById('sndPanel');
+  var b=document.getElementById('sndBtn');
+  if(p.style.display==='block' && !p.contains(e.target) && e.target!==b) p.style.display='none';
+});
+
+// ----- WEB AUDIO API ---------------------------------------------
+var sounds  = { shot:true, engine:true, explosion:true };
+var AC      = null;
+var engineOsc  = null;
+var engineGain = null;
+
+function getAC(){
+  if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended') AC.resume();
+  return AC;
+}
+
+// Som de TIRO: blip de onda quadrada com sweep de frequencia
+function playShot(){
+  if(!sounds.shot) return;
+  try{
+    var ac=getAC(); var t=ac.currentTime;
+    var o=ac.createOscillator(); var g=ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.type='square';
+    o.frequency.setValueAtTime(700,t);
+    o.frequency.exponentialRampToValueAtTime(90,t+0.09);
+    g.gain.setValueAtTime(0.22,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.09);
+    o.start(t); o.stop(t+0.09);
+  }catch(e){}
+}
+
+// Som de EXPLOSAO: ruido branco filtrado com envelope de volume
+function playExplosion(){
+  if(!sounds.explosion) return;
+  try{
+    var ac=getAC(); var t=ac.currentTime;
+    var sr=ac.sampleRate;
+    var buf=ac.createBuffer(1,Math.floor(sr*0.45),sr);
+    var d=buf.getChannelData(0);
+    for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    var src=ac.createBufferSource(); src.buffer=buf;
+    var lpf=ac.createBiquadFilter(); lpf.type='lowpass'; lpf.frequency.value=380;
+    var g=ac.createGain();
+    src.connect(lpf); lpf.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(0.55,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.45);
+    src.start(t); src.stop(t+0.45);
+  }catch(e){}
+}
+
+// Voz do alienigena provocador: blips ring-modulados em cadencia de fala
+function playAlienVoice(){
+  try{
+    var ac=getAC();
+    if(ac.state==='suspended') ac.resume();
+    var t=ac.currentTime+0.05; // pequeno offset para nao clipar
+
+    var numBlips=10+Math.floor(Math.random()*6); // 10-15 "fonemas"
+    var gap=0.13;        // intervalo entre blips
+    var blipDur=0.09;    // duracao de cada blip
+
+    // saida master com suave limitador de ganho
+    var master=ac.createGain(); master.gain.value=0.22;
+    master.connect(ac.destination);
+
+    for(var i=0;i<numBlips;i++){
+      var bt=t+i*gap;
+
+      // ── oscilador de portadora (voz) ──────────────────────────
+      var carrier=ac.createOscillator();
+      carrier.type=(Math.random()>0.45)?'sawtooth':'square';
+      var baseF=120+Math.random()*300;
+      carrier.frequency.setValueAtTime(baseF, bt);
+      carrier.frequency.linearRampToValueAtTime(baseF*(0.75+Math.random()*0.55), bt+blipDur);
+
+      // ── FM: modulador de frequencia ───────────────────────────
+      var modOsc=ac.createOscillator();
+      modOsc.type='sine';
+      modOsc.frequency.value=5+Math.random()*25; // vibrato 5-30 Hz
+      var modGain=ac.createGain();
+      modGain.gain.value=baseF*(0.1+Math.random()*0.3); // indice de modulacao
+      modOsc.connect(modGain);
+      modGain.connect(carrier.frequency); // FM direto no AudioParam
+
+      // ── filtro bandpass (formante / "garganta") ───────────────
+      var bpf=ac.createBiquadFilter();
+      bpf.type='bandpass';
+      bpf.frequency.value=300+Math.random()*1400;
+      bpf.Q.value=1.5+Math.random()*5;
+
+      // ── envelope de amplitude do blip ─────────────────────────
+      var env=ac.createGain();
+      env.gain.setValueAtTime(0, bt);
+      env.gain.linearRampToValueAtTime(0.9, bt+0.012); // ataque rapido
+      env.gain.setValueAtTime(0.9, bt+blipDur-0.018);
+      env.gain.linearRampToValueAtTime(0, bt+blipDur); // release
+
+      // ── pipeline: carrier → bpf → env → master ───────────────
+      carrier.connect(bpf);
+      bpf.connect(env);
+      env.connect(master);
+
+      carrier.start(bt); modOsc.start(bt);
+      carrier.stop(bt+blipDur+0.01); modOsc.stop(bt+blipDur+0.01);
+    }
+
+    // ── acorde final: "riso alienígena" ───────────────────────────
+    var laughT = t + numBlips*gap + 0.05;
+    var laughFreqs=[180,270,360,480];
+    for(var lf=0;lf<laughFreqs.length;lf++){
+      var lo=ac.createOscillator(); lo.type='sawtooth';
+      lo.frequency.setValueAtTime(laughFreqs[lf], laughT);
+      lo.frequency.exponentialRampToValueAtTime(laughFreqs[lf]*0.5, laughT+0.35);
+      var le=ac.createGain();
+      le.gain.setValueAtTime(0.06, laughT);
+      le.gain.linearRampToValueAtTime(0, laughT+0.35);
+      lo.connect(le); le.connect(master);
+      lo.start(laughT); lo.stop(laughT+0.4);
+    }
+
+  }catch(e){ console.warn('alienVoice error:',e); }
+}
+
+// Motor do F-15: turbina (sawtooth) + rumble (square) + hiss (noise bandpass)
+// Resultado: whine agudo tipo "ziti" de jato real
+var engineNodes = null;
+
+function ensureEngine(){
+  try{
+    var ac=getAC();
+    if(engineNodes) return;
+
+    // saida master
+    var master=ac.createGain(); master.gain.value=0;
+    master.connect(ac.destination);
+
+    // 1. Turbina — sawtooth mid (whine caracteristico)
+    var turbine=ac.createOscillator();
+    turbine.type='sawtooth'; turbine.frequency.value=380;
+    var tg=ac.createGain(); tg.gain.value=0.28;
+    turbine.connect(tg); tg.connect(master); turbine.start();
+
+    // 2. Rumble — square grave (empuxo)
+    var rumble=ac.createOscillator();
+    rumble.type='square'; rumble.frequency.value=90;
+    var rg=ac.createGain(); rg.gain.value=0.14;
+    rumble.connect(rg); rg.connect(master); rumble.start();
+
+    // 3. Hiss — ruido branco + bandpass (exaustao / "ziti")
+    var sr=ac.sampleRate;
+    var bufLen=Math.floor(sr*2);
+    var noiseBuf=ac.createBuffer(1,bufLen,sr);
+    var nd=noiseBuf.getChannelData(0);
+    for(var i=0;i<bufLen;i++) nd[i]=Math.random()*2-1;
+    var noiseSrc=ac.createBufferSource();
+    noiseSrc.buffer=noiseBuf; noiseSrc.loop=true;
+    var bpf=ac.createBiquadFilter();
+    bpf.type='bandpass'; bpf.frequency.value=2800; bpf.Q.value=1.4;
+    var ng=ac.createGain(); ng.gain.value=0.2;
+    noiseSrc.connect(bpf); bpf.connect(ng); ng.connect(master);
+    noiseSrc.start();
+
+    engineNodes={turbine:turbine,rumble:rumble,bpf:bpf,master:master};
+    engineGain=master; // compatibilidade com checkbox
+  }catch(e){}
+}
+
+function setEngine(active){
+  if(!sounds.engine){ if(engineNodes) engineNodes.master.gain.value=0; return; }
+  ensureEngine();
+  if(!engineNodes) return;
+  try{
+    var ac=getAC(); var t=ac.currentTime;
+    if(active){
+      // manobra dispara afterburner: frequencias sobem bastante
+      var tFreq = P.maneuver ? 720 : (290 + speedLevel*55);
+      var rFreq = P.maneuver ? 155 : (65  + speedLevel*12);
+      var hFreq = P.maneuver ? 5000: (2000+ speedLevel*350);
+      engineNodes.turbine.frequency.setTargetAtTime(tFreq,t,0.07);
+      engineNodes.rumble.frequency.setTargetAtTime(rFreq,t,0.07);
+      engineNodes.bpf.frequency.setTargetAtTime(hFreq,t,0.07);
+      engineNodes.master.gain.setTargetAtTime(0.11,t,0.06);
+    } else {
+      engineNodes.master.gain.setTargetAtTime(0,t,0.14);
+    }
+  }catch(e){}
+}
+function stopEngine(){
+  try{ if(engineNodes&&AC) engineNodes.master.gain.setValueAtTime(0,AC.currentTime); }catch(e){}
+}
+
+// ----- VOCABULARIO -----------------------------------------------
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function pickNewTarget(){
+  if(wordPool.length===0) wordPool=shuffle(VOCAB);
+  target=wordPool.pop(); correctOnScr=false;
+  var el=document.getElementById('bbWord');
+  el.textContent=target.pt.toUpperCase();
+  el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+  // Fase 2: mostra frase em PT; Fase 1: mostra palavra EN como dica
+  var hint = target.ptFrase ? '"'+target.ptFrase+'"' : '"'+target.en+'"';
+  document.getElementById('bbPhrase').textContent=hint;
+  applyHintVisibility();
+}
+function applyHintVisibility(){
+  var btn=document.getElementById('bbHintToggle');
+  var phraseEl=document.getElementById('bbPhrase');
+  if(phase===2){
+    // Mostra botão toggle na fase 2
+    btn.style.display='inline-block';
+    btn.textContent= hintVisible ? '▼ DICA' : '► DICA';
+    btn.classList.toggle('off', !hintVisible);
+    phraseEl.style.opacity = hintVisible ? '1' : '0';
+    phraseEl.style.visibility = hintVisible ? 'visible' : 'hidden';
+  } else if(phase===3){
+    // Fase 3: cartões mostram a tradução — esconde dica
+    btn.style.display='none';
+    phraseEl.style.opacity='0';
+    phraseEl.style.visibility='hidden';
+  } else {
+    // Fase 1: dica sempre visível, sem botão
+    btn.style.display='none';
+    phraseEl.style.opacity='1';
+    phraseEl.style.visibility='visible';
+  }
+}
+function toggleHint(){
+  hintVisible=!hintVisible;
+  applyHintVisibility();
+}
+function getDistractor(){
+  var pool=VOCAB.filter(function(v){return v.en!==target.en;});
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+// ----- SPAWN -----------------------------------------------------
+function spawnEnemy(){
+  var isCorrect=!correctOnScr;
+  var vocabItem=isCorrect?target:getDistractor();
+  var word=vocabItem.en;
+  var ptWord=vocabItem.pt||'';
+  var amp=E_RAD+14+Math.random()*36;
+  var bx=amp+Math.random()*(canvas.width-2*amp);
+  var sOff=Math.random()*0.25;
+  enemies.push({
+    baseX:bx, x:bx, y:-E_RAD-10,
+    speed:SPD_TBL[speedLevel]+sOff, spdOff:sOff,
+    amp:amp, phase:Math.random()*Math.PI*2,
+    word:word, ptWord:ptWord, isCorrect:isCorrect, radius:E_RAD,
+    angle:Math.random()*Math.PI*2, angVel:(Math.random()-0.5)*0.04,
+    spinAngle:Math.random()*Math.PI*2, spinSpeed:0.036+Math.random()*0.020
+  });
+  if(isCorrect) correctOnScr=true;
+}
+
+// ----- PARTICULAS ------------------------------------------------
+function burst(x,y,n,color,spd){
+  for(var i=0;i<n;i++){
+    var a=Math.random()*Math.PI*2; var s=spd*(0.35+Math.random()*0.65);
+    particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,
+      life:1.0,decay:0.019+Math.random()*0.022,size:1.8+Math.random()*3.2,color:color});
+  }
+}
+function addFB(text,color,x,y){ feedbacks.push({text:text,color:color,x:x,y:y,life:1.0}); }
+
+// ----- HUD DOM ---------------------------------------------------
+function fmtTime(s){ var m=Math.floor(s/60),sc=Math.floor(s%60); return (m<10?'0':'')+m+':'+(sc<10?'0':'')+sc; }
+function updateHUD(){
+  document.getElementById('scoreVal').textContent=score;
+  var tv=document.getElementById('timerVal');
+  tv.textContent=fmtTime(timeLeft);
+  if(timeLeft<=30) tv.classList.add('danger'); else tv.classList.remove('danger');
+  document.getElementById('hitsVal').textContent=correctHits;
+  document.getElementById('wrongVal').textContent=wrongHits;
+}
+function updateScore(v,flash){
+  score=Math.max(0,v);
+  var el=document.getElementById('scoreVal'); el.textContent=score;
+  if(flash){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+}
+function updateLives(){ var h=''; for(var i=0;i<Math.max(0,lives);i++) h+='&#9829;'; document.getElementById('livesVal').innerHTML=h||'X'; }
+
+// ----- UPDATE ----------------------------------------------------
+function update(){
+  frame++;
+
+  // Timer (3 minutos = 180s)
+  frameClock++;
+  if(frameClock>=60){ frameClock=0; timeLeft--; }
+  updateHUD();
+  if(timeLeft<=0){
+    if(phase===1||phase===2){ showInterScreen(); return; }
+    endGame('timeout'); return;
+  }
+
+  // Estrelas parallax
+  for(var i=0;i<stars.length;i++){
+    stars[i].y+=stars[i].spd*(0.4+speedLevel*0.28);
+    if(stars[i].y>canvas.height+2){ stars[i].y=-2; stars[i].x=Math.random()*canvas.width; }
+  }
+
+  // Controles horizontais — mouse tem prioridade se usado recentemente
+  var mouseRecent=(frame-mouseLastMove)<10;
+  if(mouseRecent&&!K['ArrowLeft']&&!K['ArrowRight']&&!K['KeyA']&&!K['KeyD']){
+    // Mouse: segue o cursor suavemente
+    P.vx=(mouseX-P.x)*0.15;
+  } else {
+    if(K['ArrowLeft']||K['KeyA'])       P.vx=-7;
+    else if(K['ArrowRight']||K['KeyD']) P.vx=7;
+    else P.vx*=0.8;
+  }
+  P.x=Math.max(P_RAD,Math.min(canvas.width-P_RAD,P.x+P.vx));
+
+  // Som do motor: ativo ao mover ou em manobra
+  setEngine(Math.abs(P.vx)>0.5||!!P.maneuver);
+
+  // Manobra parabolica (W / seta cima)
+  // Trajetoria: y(t) = baseY - maxH * sin(t * PI)
+  //   t=0 -> base; t=0.5 -> topo do arco; t=1 -> retorno a base
+  if((K['ArrowUp']||K['KeyW'])&&!P.maneuver){
+    P.maneuver={t:0,maxH:Math.min(260,P.baseY-GAME_TOP-28)};
+  }
+  if(P.maneuver){
+    P.maneuver.t+=1/MANEUVER_DUR;
+    if(P.maneuver.t>=1){ P.maneuver=null; P.y=P.baseY; }
+    else P.y=P.baseY-P.maneuver.maxH*Math.sin(P.maneuver.t*Math.PI);
+  }
+
+  // Disparo
+  P.shootCD=Math.max(0,P.shootCD-1);
+  if((K['Space']||mouseBtn)&&P.shootCD===0){
+    bullets.push({x:P.x,y:P.y-32,vy:-BULLET_SPD,radius:5,life:1.0});
+    P.shootCD=SHOOT_CD_MAX;
+    playShot();
+  }
+
+  // Balas
+  for(var i=bullets.length-1;i>=0;i--){
+    bullets[i].y+=bullets[i].vy; bullets[i].life-=0.004;
+    if(bullets[i].y<-20||bullets[i].life<=0) bullets.splice(i,1);
+  }
+
+  // Inimigos
+  for(var i=enemies.length-1;i>=0;i--){
+    var e=enemies[i];
+    e.phase+=0.023; e.angle+=e.angVel;
+    if(phase===3) e.spinAngle+=e.spinSpeed;
+    e.x=e.baseX+Math.sin(e.phase)*e.amp;
+    e.y+=e.speed;
+    if(e.y>canvas.height+E_RAD+15){
+      if(e.isCorrect) correctOnScr=false;
+      enemies.splice(i,1); lives--;
+      streak=0;
+      if(lives<=0){ lives=3; } // reseta vidas — jogo só encerra pelo tempo
+      updateLives();
+      addFB('VIDA PERDIDA!','#ff4444',canvas.width/2,canvas.height*0.45);
+    }
+  }
+
+  // Colisao bala x inimigo
+  // Acerto correto -> pontos + nova palavra | Errado -> penalidade
+  outer:
+  for(var bi=bullets.length-1;bi>=0;bi--){
+    var b=bullets[bi];
+    for(var ei=enemies.length-1;ei>=0;ei--){
+      var e=enemies[ei];
+      var dx=b.x-e.x,dy=b.y-e.y;
+      if(dx*dx+dy*dy<(b.radius+e.radius)*(b.radius+e.radius)){
+        bullets.splice(bi,1);
+        if(e.isCorrect){
+          streak++; correctHits++;
+          // Dispara nave chefe
+          if(correctHits>=bossShip.nextAt && !bossShip.active) spawnBossShip();
+          var base=100*speedLevel;
+          var bonus=(streak>=3)?Math.round(base*1.5):base;
+          updateScore(score+bonus,true);
+          addFB((streak>=3?'COMBO x'+streak+'! +':'+')+bonus,'#22ff88',e.x,e.y-50);
+          burst(e.x,e.y,22,'#22ff88',4.5); burst(e.x,e.y,10,'#ffffff',2.5);
+          playExplosion();
+          enemies.splice(ei,1);
+          pickNewTarget();
+        } else {
+          streak=0; wrongHits++;
+          // registra o par da palavra atual se ainda nao estiver na lista
+          if(target && !wrongWords.some(function(w){return w.pt===target.pt;}))
+            wrongWords.push({pt:target.pt, en:target.en});
+          updateScore(score-50,false);
+          addFB('ERRADO! -50','#ff4400',e.x,e.y-50);
+          burst(e.x,e.y,10,'#ff4400',3);
+          var bb=document.getElementById('billboard');
+          bb.classList.remove('err'); void bb.offsetWidth; bb.classList.add('err');
+          enemies.splice(ei,1);
+          if(e.isCorrect) correctOnScr=false;
+        }
+        continue outer;
+      }
+    }
+  }
+
+  // Spawn
+  spawnTimer++;
+  var SI=Math.max(42,115-speedLevel*14);
+  if(spawnTimer>=SI){
+    spawnTimer=0;
+    var maxNow = 4 + speedLevel; // nivel1=5, nivel2=6, ..., nivel5=9
+    if(!correctOnScr&&enemies.length>=maxNow){
+      for(var i=0;i<enemies.length;i++){ if(!enemies[i].isCorrect){enemies.splice(i,1);break;} }
+    }
+    if(enemies.length<maxNow && !bossShip.active) spawnEnemy();
+  }
+
+  // Particulas
+  for(var i=particles.length-1;i>=0;i--){
+    var p=particles[i];
+    p.x+=p.vx; p.y+=p.vy; p.vx*=0.95; p.vy*=0.95; p.life-=p.decay;
+    if(p.life<=0) particles.splice(i,1);
+  }
+
+  // Feedbacks flutuantes
+  for(var i=feedbacks.length-1;i>=0;i--){
+    feedbacks[i].y-=1.3; feedbacks[i].life-=0.017;
+    if(feedbacks[i].life<=0) feedbacks.splice(i,1);
+  }
+
+  // Alienigena provocador
+  taunterUpdate();
+  // Nave chefe
+  bossUpdate();
+}
+
+// ----- RENDER ----------------------------------------------------
+function render(){
+  var W=canvas.width, H=canvas.height;
+  ctx.fillStyle='#00060e'; ctx.fillRect(0,0,W,H);
+
+  // Estrelas brancas
+  for(var i=0;i<stars.length;i++){
+    var s=stars[i];
+    ctx.globalAlpha=s.a*(0.65+0.35*Math.sin(frame*0.03+s.tw));
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  // Estrelas coloridas da nebulosa (fase 2)
+  if(phase===2){
+    for(var i=0;i<nebulaStars.length;i++){
+      var ns=nebulaStars[i];
+      ns.y+=ns.spd*(0.3+speedLevel*0.12);
+      if(ns.y>H+4){ ns.y=-4; ns.x=Math.random()*W; }
+      ctx.globalAlpha=ns.pulse*(0.45+0.55*Math.abs(Math.sin(frame*0.04+ns.tw)));
+      ctx.fillStyle=ns.color;
+      ctx.shadowColor=ns.color; ctx.shadowBlur=7;
+      ctx.beginPath(); ctx.arc(ns.x,ns.y,ns.r,0,Math.PI*2); ctx.fill();
+    }
+    ctx.shadowBlur=0; ctx.globalAlpha=1;
+  }
+
+  // Estrelas douradas da nebulosa (fase 3)
+  if(phase===3){
+    for(var i=0;i<goldStars.length;i++){
+      var gs=goldStars[i];
+      gs.y+=gs.spd*(0.3+speedLevel*0.12);
+      if(gs.y>H+4){ gs.y=-4; gs.x=Math.random()*W; }
+      ctx.globalAlpha=gs.pulse*(0.40+0.60*Math.abs(Math.sin(frame*0.038+gs.tw)));
+      ctx.fillStyle=gs.color;
+      ctx.shadowColor=gs.color; ctx.shadowBlur=6;
+      ctx.beginPath(); ctx.arc(gs.x,gs.y,gs.r,0,Math.PI*2); ctx.fill();
+    }
+    ctx.shadowBlur=0; ctx.globalAlpha=1;
+  }
+
+  // Gradiente de base (azul na fase 1, roxo na fase 2, âmbar na fase 3)
+  var gg=ctx.createLinearGradient(0,P.baseY+18,0,H);
+  if(phase===3){
+    gg.addColorStop(0,'rgba(160,80,0,0.18)'); gg.addColorStop(1,'rgba(100,50,0,0)');
+  } else if(phase===2){
+    gg.addColorStop(0,'rgba(100,0,200,0.18)'); gg.addColorStop(1,'rgba(60,0,120,0)');
+  } else {
+    gg.addColorStop(0,'rgba(0,140,255,0.15)'); gg.addColorStop(1,'rgba(0,80,180,0)');
+  }
+  ctx.fillStyle=gg; ctx.fillRect(0,P.baseY+18,W,H-P.baseY-18);
+
+  ctx.save(); ctx.setLineDash([12,8]);
+  var lineClr=phase===3?'rgba(255,160,20,0.22)':phase===2?'rgba(170,68,255,0.22)':'rgba(0,180,255,0.2)';
+  ctx.strokeStyle=lineClr; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,P.baseY+20); ctx.lineTo(W,P.baseY+20); ctx.stroke();
+  ctx.setLineDash([]); ctx.restore();
+
+  // Inimigos
+  for(var i=0;i<enemies.length;i++) drawEnemy(enemies[i]);
+
+  // Balas
+  for(var i=0;i<bullets.length;i++){
+    var b=bullets[i];
+    ctx.globalAlpha=b.life; ctx.fillStyle='#00ffee';
+    ctx.shadowColor='#00ffee'; ctx.shadowBlur=14;
+    ctx.beginPath(); ctx.arc(b.x,b.y,b.radius,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur=0; ctx.globalAlpha=1;
+  }
+
+  // Particulas
+  for(var i=0;i<particles.length;i++){
+    var p=particles[i]; ctx.globalAlpha=p.life; ctx.fillStyle=p.color;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  // F-15
+  drawF15();
+
+  // Alienigena provocador
+  taunterDraw();
+
+  // Nave chefe
+  drawBoss();
+
+  // Painel cockpit F-15
+  drawCockpitDashboard();
+
+  // Feedbacks
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(var i=0;i<feedbacks.length;i++){
+    var f=feedbacks[i]; ctx.globalAlpha=f.life; ctx.fillStyle=f.color;
+    ctx.shadowColor=f.color; ctx.shadowBlur=12;
+    ctx.font='bold 20px Courier New'; ctx.fillText(f.text,f.x,f.y);
+  }
+  ctx.shadowBlur=0; ctx.globalAlpha=1;
+
+  // Anuncio de fase
+  if(phaseAnnounce>0){
+    phaseAnnounce--;
+    var pa=(phaseAnnounce>120)?1:phaseAnnounce/120;
+    ctx.save(); ctx.globalAlpha=pa;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font='bold 60px Courier New';
+    if(phase===3){
+      ctx.fillStyle='#ffaa00'; ctx.shadowColor='#ff7700'; ctx.shadowBlur=44;
+      ctx.fillText('FASE 3',W/2,H/2-28);
+      ctx.font='bold 20px Courier New';
+      ctx.fillStyle='#ffdd88'; ctx.shadowColor='#ffaa00'; ctx.shadowBlur=20;
+      ctx.fillText('Flash Cards',W/2,H/2+22);
+    } else {
+      ctx.fillStyle='#cc66ff'; ctx.shadowColor='#aa44ff'; ctx.shadowBlur=40;
+      ctx.fillText('FASE 2',W/2,H/2-28);
+      ctx.font='bold 20px Courier New';
+      ctx.fillStyle='#ffaaff'; ctx.shadowColor='#cc88ff'; ctx.shadowBlur=18;
+      ctx.fillText('Vocabulario Contextual',W/2,H/2+22);
+    }
+    ctx.shadowBlur=0; ctx.restore();
+  }
+
+  // Anuncio BOSS
+  if(bossAnnounce>0){
+    var ba2=(bossAnnounce>80)?1:bossAnnounce/80;
+    ctx.save(); ctx.globalAlpha=ba2;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font='bold 52px Courier New';
+    ctx.fillStyle='#ff8800'; ctx.shadowColor='#ff5500'; ctx.shadowBlur=36;
+    ctx.fillText('⚠ BOSS! ⚠',W/2,H/2-20);
+    ctx.font='bold 16px Courier New';
+    ctx.fillStyle='#ffcc88'; ctx.shadowColor='#ff8800'; ctx.shadowBlur=16;
+    ctx.fillText('Complete a expressao idiomatica!',W/2,H/2+22);
+    ctx.shadowBlur=0; ctx.restore();
+  }
+
+  // Combo
+  if(streak>=3&&state==='playing'){
+    ctx.textAlign='center'; ctx.textBaseline='top'; ctx.globalAlpha=0.9;
+    ctx.fillStyle='#ffcc00'; ctx.shadowColor='#ffcc00'; ctx.shadowBlur=14;
+    ctx.font='bold 13px Courier New';
+    ctx.fillText('COMBO x'+streak+' +50%!',W/2,GAME_TOP+12);
+    ctx.shadowBlur=0; ctx.globalAlpha=1;
+  }
+}
+
+// ----- DESENHO DO INIMIGO (OVNI) ---------------------------------
+function drawEnemy(e){
+  ctx.save();
+  ctx.translate(e.x,e.y); ctx.rotate(e.angle);
+  var r=e.radius;
+
+  // Paleta: fase 1 = vermelho/laranja | fase 2 = roxo/violeta | fase 3 = âmbar/dourado
+  var glowC  = phase===3 ? '#ff8800' : phase===2 ? '#7700ff' : '#ff3300';
+  var bodyC  = phase===3 ? '#2a1200' : phase===2 ? '#1e0050' : '#5a0a00';
+  var strkC  = phase===3 ? '#ffaa44' : phase===2 ? '#aa44ff' : '#ff4400';
+  var domeC  = phase===3 ? '#4a2200' : phase===2 ? '#3a0088' : '#7a1500';
+  var dStrkC = phase===3 ? '#ffcc88' : phase===2 ? '#cc88ff' : '#ff5533';
+  var hueOff = phase===3 ? 30  : phase===2 ? 260 : 0;
+
+  ctx.globalAlpha=0.11+0.06*Math.sin(frame*0.1+e.phase);
+  ctx.fillStyle=glowC;
+  ctx.beginPath(); ctx.arc(0,0,r+8,0,Math.PI*2); ctx.fill();
+  ctx.globalAlpha=1;
+
+  ctx.fillStyle=bodyC; ctx.strokeStyle=strkC; ctx.lineWidth=1.5;
+  ctx.shadowColor=glowC; ctx.shadowBlur=12;
+  ctx.beginPath(); ctx.ellipse(0,2,r,r*0.38,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle=domeC; ctx.strokeStyle=dStrkC;
+  ctx.beginPath(); ctx.ellipse(0,0,r*0.58,r*0.44,0,Math.PI,Math.PI*2); ctx.fill(); ctx.stroke();
+
+  for(var i=0;i<5;i++){
+    var la=(i/5)*Math.PI*2+frame*0.07;
+    var hue=(frame*4+i*68+hueOff)%360;
+    ctx.fillStyle='hsl('+hue+',100%,70%)';
+    ctx.shadowColor='hsl('+hue+',100%,70%)'; ctx.shadowBlur=8; ctx.globalAlpha=0.88;
+    ctx.beginPath(); ctx.arc(Math.cos(la)*r*0.67,Math.sin(la)*r*0.23,3,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1; ctx.shadowBlur=0;
+  ctx.restore();
+
+  if(phase===3){
+    drawCardBadge(e.x, e.y-e.radius-14, e.word, e.ptWord||'', e.spinAngle||0);
+  } else {
+    drawBadge(e.x,e.y-e.radius-10,e.word);
+  }
+}
+
+function drawCardBadge(cx, cy, enWord, ptWord, spin){
+  // Cartão flip: frente=EN (azul escuro), verso=PT (âmbar)
+  var scaleX = Math.cos(spin);
+  var absSX  = Math.abs(scaleX);
+  var isFront = scaleX >= 0;
+  var word   = isFront ? enWord : ptWord;
+  var bgC    = isFront ? 'rgba(0,12,40,0.97)' : 'rgba(40,18,0,0.97)';
+  var bdrC   = isFront ? 'rgba(80,160,255,0.75)' : 'rgba(255,160,20,0.85)';
+  var txtC   = isFront ? '#aaddff' : '#ffcc66';
+  var labelC = isFront ? 'rgba(80,160,255,0.55)' : 'rgba(255,160,20,0.55)';
+  var label  = isFront ? 'EN' : 'PT';
+  var shadowC= isFront ? '#3399ff' : '#ffaa00';
+
+  ctx.save();
+  ctx.font='bold 14px Courier New';
+  var tw = ctx.measureText(word).width;
+  var ph=10, bw=Math.max(tw+ph*2, 54), bh=32;
+  var bx=cx-bw/2, by=cy-bh;
+
+  // flip via scale on X axis
+  ctx.translate(cx, by+bh/2);
+  ctx.scale(absSX, 1);
+  ctx.translate(-cx, -(by+bh/2));
+
+  var alpha = Math.min(1, absSX*4);
+  ctx.globalAlpha = alpha;
+
+  // fundo do cartão
+  ctx.fillStyle=bgC;
+  ctx.fillRect(bx, by, bw, bh);
+
+  // borda
+  ctx.strokeStyle=bdrC; ctx.lineWidth=1.5;
+  ctx.shadowColor=shadowC; ctx.shadowBlur=8;
+  ctx.strokeRect(bx, by, bw, bh);
+
+  // etiqueta EN/PT (canto sup-esquerdo)
+  ctx.font='bold 7px Courier New'; ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillStyle=labelC; ctx.shadowBlur=0;
+  ctx.fillText(label, bx+4, by+3);
+
+  // palavra central
+  ctx.font='bold 14px Courier New'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle=txtC; ctx.shadowColor=shadowC; ctx.shadowBlur=6;
+  ctx.fillText(word, cx, by+bh/2);
+
+  ctx.shadowBlur=0; ctx.globalAlpha=1;
+  ctx.restore();
+}
+
+function drawBadge(cx,cy,word){
+  ctx.save();
+  var isPhrase = word.indexOf(' ')>=0;
+  var bdrColor = phase===2 ? 'rgba(170,68,255,0.65)' : 'rgba(0,200,255,0.55)';
+  var shadowC  = phase===2 ? '#cc88ff' : '#88ccff';
+
+  if(isPhrase){
+    // Frase: divide em ate 2 linhas e usa fonte menor
+    ctx.font='bold 13px Courier New';
+    var wds=word.split(' '), half=Math.ceil(wds.length/2);
+    var l1=wds.slice(0,half).join(' '), l2=wds.slice(half).join(' ');
+    var lines=l2?[l1,l2]:[l1];
+    var maxTW=0;
+    for(var j=0;j<lines.length;j++) maxTW=Math.max(maxTW,ctx.measureText(lines[j]).width);
+    var lh=18, pad=10, bw=maxTW+pad*2, bh=lines.length*lh+10;
+    var bx=cx-bw/2, by=cy-bh;
+    ctx.fillStyle='rgba(0,5,20,0.93)'; ctx.fillRect(bx,by,bw,bh);
+    ctx.strokeStyle=bdrColor; ctx.lineWidth=1; ctx.strokeRect(bx,by,bw,bh);
+    ctx.fillStyle='#ffffff'; ctx.shadowColor=shadowC; ctx.shadowBlur=5;
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    for(var j=0;j<lines.length;j++) ctx.fillText(lines[j],cx,by+5+j*lh);
+  } else {
+    ctx.font='bold 16px Courier New'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    var tw=ctx.measureText(word).width;
+    var ph=12,bw=tw+ph*2,bh=28;
+    var bx=cx-bw/2,by=cy-bh;
+    ctx.fillStyle='rgba(0,8,28,0.93)'; ctx.fillRect(bx,by,bw,bh);
+    ctx.strokeStyle=bdrColor; ctx.lineWidth=1; ctx.strokeRect(bx,by,bw,bh);
+    ctx.fillStyle='#ffffff'; ctx.shadowColor=shadowC; ctx.shadowBlur=5;
+    ctx.fillText(word,cx,by+bh/2);
+  }
+  ctx.shadowBlur=0; ctx.restore();
+}
+
+// ----- DESENHO DO F-15 -------------------------------------------
+function drawF15(){
+  ctx.save();
+  ctx.translate(P.x, P.y);
+  var lean  = (P.vx>0.8?0.07:P.vx<-0.8?-0.07:0);
+  var pitch = P.maneuver ? -Math.sin(P.maneuver.t*Math.PI)*0.14 : 0;
+  ctx.rotate(lean+pitch);
+
+  var mn = !!P.maneuver;
+  var fl = mn ? (18+Math.random()*14) : (5+Math.random()*4);
+
+  // ── CHAMAS AFTERBURNER (dois motores) ────────────────────────────
+  function exhaust(ex){
+    var eg=ctx.createLinearGradient(ex,18,ex,18+fl);
+    if(mn){
+      eg.addColorStop(0,'rgba(255,230,60,1)');
+      eg.addColorStop(0.3,'rgba(255,100,10,0.9)');
+      eg.addColorStop(1,'rgba(255,30,0,0)');
+      ctx.shadowColor='#ff6600'; ctx.shadowBlur=22;
+    } else {
+      eg.addColorStop(0,'rgba(110,200,255,0.85)');
+      eg.addColorStop(1,'rgba(80,160,255,0)');
+    }
+    ctx.fillStyle=eg;
+    ctx.beginPath(); ctx.moveTo(ex-4,18); ctx.lineTo(ex,18+fl); ctx.lineTo(ex+4,18);
+    ctx.closePath(); ctx.fill();
+  }
+  exhaust(-6); exhaust(6);
+  ctx.shadowBlur=0;
+
+  // ── PODS DOS MOTORES ─────────────────────────────────────────────
+  ctx.fillStyle='#243242'; ctx.strokeStyle='#3a5264'; ctx.lineWidth=0.8;
+  ctx.beginPath(); ctx.rect(-10,8,7,12); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.rect(3,8,7,12);  ctx.fill(); ctx.stroke();
+  // anel de exaustão
+  ctx.strokeStyle='rgba(255,160,40,0.55)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.ellipse(-6.5,19,3.5,1.5,0,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(6.5,19,3.5,1.5,0,0,Math.PI*2);  ctx.stroke();
+
+  // ── ASAS DELTA TRASEIRAS ─────────────────────────────────────────
+  var wg = ctx.createLinearGradient(0,-2,34,14);
+  wg.addColorStop(0,'#7090a8'); wg.addColorStop(1,'#3a5a70');
+  ctx.fillStyle=wg; ctx.strokeStyle='#80aac0'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(8,-2); ctx.lineTo(36,13); ctx.lineTo(30,21); ctx.lineTo(8,15); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-8,-2); ctx.lineTo(-36,13); ctx.lineTo(-30,21); ctx.lineTo(-8,15); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // borda de ataque
+  ctx.strokeStyle='rgba(190,225,255,0.45)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(8,-2); ctx.lineTo(36,13); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-8,-2); ctx.lineTo(-36,13); ctx.stroke();
+
+  // ── ESTABILIZADORES HORIZONTAIS ──────────────────────────────────
+  ctx.fillStyle='#4a6878'; ctx.strokeStyle='#6a8898'; ctx.lineWidth=0.8;
+  ctx.beginPath(); ctx.moveTo(6,12); ctx.lineTo(22,20); ctx.lineTo(18,26); ctx.lineTo(5,18); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-6,12); ctx.lineTo(-22,20); ctx.lineTo(-18,26); ctx.lineTo(-5,18); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // ── DERIVADORES VERTICAIS (cauda dupla) ──────────────────────────
+  ctx.fillStyle='#3a5870'; ctx.strokeStyle='#5a788a'; ctx.lineWidth=0.8;
+  ctx.beginPath(); ctx.moveTo(5,4); ctx.lineTo(8,-10); ctx.lineTo(9,4); ctx.lineTo(6,14); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-5,4); ctx.lineTo(-8,-10); ctx.lineTo(-9,4); ctx.lineTo(-6,14); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // ── FUSELAGEM ─────────────────────────────────────────────────────
+  var bg=ctx.createLinearGradient(-8,-34,8,18);
+  bg.addColorStop(0,'#c0d0dc'); bg.addColorStop(0.3,'#8aacbc');
+  bg.addColorStop(0.7,'#5a7a8c'); bg.addColorStop(1,'#3a5a6c');
+  ctx.fillStyle=bg; ctx.strokeStyle='#9abccc'; ctx.lineWidth=1;
+  ctx.shadowColor='#5599bb'; ctx.shadowBlur=14;
+  ctx.beginPath();
+  ctx.moveTo(0,-36);
+  ctx.bezierCurveTo(3,-24,7,-10,8,2);
+  ctx.lineTo(8,14);
+  ctx.bezierCurveTo(5,18,-5,18,-8,14);
+  ctx.lineTo(-8,2);
+  ctx.bezierCurveTo(-7,-10,-3,-24,0,-36);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur=0;
+
+  // ── ENTRADAS DE AR ────────────────────────────────────────────────
+  ctx.fillStyle='#1e2e38'; ctx.strokeStyle='#4a6478'; ctx.lineWidth=0.8;
+  ctx.beginPath(); ctx.rect(-11,-3,3,10); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.rect(8,-3,3,10);   ctx.fill(); ctx.stroke();
+  ctx.fillStyle='rgba(80,180,255,0.18)';
+  ctx.beginPath(); ctx.rect(-11,-3,3,3); ctx.fill();
+  ctx.beginPath(); ctx.rect(8,-3,3,3);   ctx.fill();
+
+  // ── CONES DO MOTOR / NOSECONE ESCURO ─────────────────────────────
+  ctx.fillStyle='#182028';
+  ctx.beginPath(); ctx.moveTo(0,-36);
+  ctx.bezierCurveTo(2.5,-28,5,-22,5,-18);
+  ctx.bezierCurveTo(0,-19,-5,-19,-5,-18);
+  ctx.bezierCurveTo(-5,-22,-2.5,-28,0,-36); ctx.fill();
+
+  // ── CABINE / CANOPY ───────────────────────────────────────────────
+  ctx.fillStyle='rgba(130,215,255,0.72)';
+  ctx.strokeStyle='rgba(200,240,255,0.9)'; ctx.lineWidth=0.9;
+  ctx.shadowColor='rgba(80,200,255,0.5)'; ctx.shadowBlur=8;
+  ctx.beginPath(); ctx.ellipse(0,-19,4.5,7.5,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur=0;
+  // framing do canopy
+  ctx.strokeStyle='rgba(70,130,170,0.8)'; ctx.lineWidth=0.6;
+  ctx.beginPath(); ctx.moveTo(-4.5,-19); ctx.lineTo(0,-27); ctx.lineTo(4.5,-19); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,-27); ctx.lineTo(0,-11); ctx.stroke();
+  // reflexo do canopy
+  ctx.fillStyle='rgba(255,255,255,0.55)';
+  ctx.beginPath(); ctx.ellipse(-1.5,-23,1.5,3.5,-0.25,0,Math.PI*2); ctx.fill();
+
+  // ── LUZES DE NAVEGAÇÃO (piscam) ───────────────────────────────────
+  var blink = Math.floor(frame/22)%2===0;
+  ctx.shadowBlur=7;
+  ctx.fillStyle = blink ? '#ff2222' : 'rgba(200,0,0,0.25)';
+  ctx.shadowColor='#ff0000';
+  ctx.beginPath(); ctx.arc(-30,14,2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = blink ? '#22ff44' : 'rgba(0,180,0,0.25)';
+  ctx.shadowColor='#00ff44';
+  ctx.beginPath(); ctx.arc(30,14,2,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0;
+
+  ctx.restore();
+}
+
+// ----- PAINEL COCKPIT (dashboard inferior) -----------------------
+function drawCockpitDashboard(){
+  var W = canvas.width;
+  var dashY = P.baseY + 14;
+  var cx = P.x;
+
+  // Paineis laterais — fundo
+  var panelH=54, panelW=116;
+  var lx = Math.max(8, cx-panelW-32);
+  var rx = Math.min(W-8-panelW, cx+32);
+
+  ctx.fillStyle='rgba(4,8,4,0.9)';
+  ctx.strokeStyle='rgba(70,140,50,0.45)';
+  ctx.lineWidth=1;
+
+  // Painel esquerdo
+  ctx.beginPath(); ctx.rect(lx, dashY, panelW, panelH); ctx.fill(); ctx.stroke();
+  // Painel direito
+  ctx.beginPath(); ctx.rect(rx, dashY, panelW, panelH); ctx.fill(); ctx.stroke();
+  // Painel central (radar)
+  ctx.beginPath(); ctx.rect(cx-22, dashY, 44, 40); ctx.fill(); ctx.stroke();
+
+  // ── ESQUERDA: MACH + ALT ──────────────────────────────────────────
+  ctx.font='7px Courier New'; ctx.fillStyle='rgba(90,150,70,0.7)';
+  ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText('MACH', lx+8, dashY+7);
+  ctx.fillText('ALT ft', lx+8, dashY+30);
+
+  var mach=(0.85+speedLevel*0.22+(P.maneuver?0.65:0)).toFixed(2);
+  var altVal=String(Math.max(0,Math.floor(28000-timeLeft*80))).padStart(5,'0');
+
+  ctx.font='bold 16px Courier New';
+  ctx.fillStyle='#a8e020'; ctx.shadowColor='#70cc00'; ctx.shadowBlur=5;
+  ctx.textAlign='right';
+  ctx.fillText(mach, lx+panelW-8, dashY+5);
+  ctx.fillText(altVal, lx+panelW-8, dashY+28);
+  ctx.shadowBlur=0;
+
+  // barra de afterburner
+  ctx.fillStyle='rgba(0,0,0,0.4)';
+  ctx.fillRect(lx+8, dashY+panelH-13, panelW-16, 7);
+  var abFrac = P.maneuver ? 1 : Math.min(1,Math.abs(P.vx)/8);
+  var abColor = abFrac>0.7?'#ff8800':abFrac>0.35?'#ffcc00':'#a8e020';
+  ctx.fillStyle=abColor; ctx.shadowColor=abColor; ctx.shadowBlur=4;
+  ctx.fillRect(lx+8, dashY+panelH-13, (panelW-16)*abFrac, 7);
+  ctx.shadowBlur=0;
+  ctx.font='6px Courier New'; ctx.fillStyle='rgba(90,150,70,0.6)';
+  ctx.textAlign='left';
+  ctx.fillText('AFTERBURNER', lx+8, dashY+panelH-16);
+
+  // ── DIREITA: VIDAS + TEMPERATURA ─────────────────────────────────
+  ctx.font='7px Courier New'; ctx.fillStyle='rgba(90,150,70,0.7)';
+  ctx.textAlign='left';
+  ctx.fillText('LIVES', rx+8, dashY+7);
+  ctx.fillText('HEAT', rx+8, dashY+30);
+
+  ctx.font='bold 16px Courier New'; ctx.textAlign='right';
+  var livesColor = lives<=1 ? '#ff4444' : '#a8e020';
+  ctx.fillStyle=livesColor; ctx.shadowColor=livesColor; ctx.shadowBlur=4;
+  ctx.fillText(lives+' / 3', rx+panelW-8, dashY+5);
+  ctx.shadowBlur=0;
+
+  var heatFrac=Math.min(1,(wrongHits/8));
+  ctx.fillStyle='rgba(0,0,0,0.4)';
+  ctx.fillRect(rx+8, dashY+28, panelW-16, 7);
+  var heatC=heatFrac<0.5?'#22dd44':heatFrac<0.8?'#ffcc00':'#ff3333';
+  ctx.fillStyle=heatC; ctx.shadowColor=heatC; ctx.shadowBlur=4;
+  ctx.fillRect(rx+8, dashY+28, (panelW-16)*heatFrac, 7);
+  ctx.shadowBlur=0;
+  ctx.font='6px Courier New'; ctx.fillStyle='rgba(90,150,70,0.6)';
+  ctx.fillText('WARNING', rx+8, dashY+panelH-16);
+  ctx.fillStyle='rgba(0,0,0,0.4)';
+  ctx.fillRect(rx+8, dashY+panelH-13, panelW-16, 7);
+
+  // ── CENTRAL: RADAR ────────────────────────────────────────────────
+  ctx.strokeStyle='rgba(80,160,60,0.4)'; ctx.lineWidth=0.7;
+  ctx.beginPath(); ctx.arc(cx,dashY+20,16,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,dashY+20,8,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,dashY+4); ctx.lineTo(cx,dashY+36); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx-16,dashY+20); ctx.lineTo(cx+16,dashY+20); ctx.stroke();
+  // sweep do radar
+  var sweep = (frame*0.05)%(Math.PI*2);
+  ctx.strokeStyle='rgba(100,255,80,0.25)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(cx,dashY+20); ctx.lineTo(cx+Math.cos(sweep)*16,dashY+20+Math.sin(sweep)*16); ctx.stroke();
+  // blips de inimigos
+  for(var ri=0;ri<Math.min(enemies.length,3);ri++){
+    var re=enemies[ri];
+    var rx2=cx+(re.x-P.x)/canvas.width*24;
+    var ry2=dashY+20+(re.y-P.y)/canvas.height*24;
+    rx2=Math.max(cx-14,Math.min(cx+14,rx2));
+    ry2=Math.max(dashY+6,Math.min(dashY+34,ry2));
+    ctx.fillStyle='#ff3300'; ctx.shadowColor='#ff2200'; ctx.shadowBlur=4;
+    ctx.beginPath(); ctx.arc(rx2,ry2,1.8,0,Math.PI*2); ctx.fill();
+  }
+  ctx.shadowBlur=0;
+  ctx.font='6px Courier New'; ctx.fillStyle='rgba(80,160,60,0.6)';
+  ctx.textAlign='center'; ctx.fillText('RADAR',cx,dashY+38);
+}
+
+// ----- TRANSICAO PARA FASE 2 -------------------------------------
+// ----- TELA DE INTERVALO ENTRE FASES --------------------------------
+function showInterScreen(){
+  state='inter';   // pausa o loop (nao e 'playing')
+  setEngine(false);
+  setManeuverBtn(false);
+  saveBest(phase, score-phaseStartScore);
+  var mins=Math.floor((GAME_SEC-timeLeft)/60);
+  var secs=(GAME_SEC-timeLeft)%60;
+  document.getElementById('interTempo').textContent=
+    mins+':'+(secs<10?'0':'')+secs;
+  document.getElementById('interAcertos').textContent=correctHits;
+  document.getElementById('interErros').textContent=wrongHits;
+  // Textos dinâmicos conforme a fase atual
+  if(phase===2){
+    document.getElementById('interTitle').textContent='◆ FASE 2 CONCLU\xcdDA ◆';
+    document.getElementById('interSub').textContent='RESULTADOS DA SEGUNDA FASE';
+    document.getElementById('interQuestion').textContent='Deseja continuar para a FASE 3?';
+    document.getElementById('interBtnYes').textContent='► SIM, FASE 3';
+  } else {
+    document.getElementById('interTitle').textContent='◆ FASE 1 CONCLU\xcdDA ◆';
+    document.getElementById('interSub').textContent='RESULTADOS DA PRIMEIRA FASE';
+    document.getElementById('interQuestion').textContent='Deseja continuar para a FASE 2?';
+    document.getElementById('interBtnYes').textContent='► SIM, FASE 2';
+  }
+  document.getElementById('interScreen').style.display='flex';
+}
+function acceptPhase2(){
+  document.getElementById('interScreen').style.display='none';
+  if(phase===2){ startPhase3(); } else { startPhase2(); }
+  state='playing';
+}
+function declinePhase2(){
+  document.getElementById('interScreen').style.display='none';
+  endGame('timeout');
+}
+
+function startPhase2(){
+  phase=2; phaseStartScore=score;
+  // Timer proprio para a fase 2
+  timeLeft=GAME_SEC; frameClock=0;
+  // Le painel 2 diretamente; se vazio usa padrao
+  var customPhrases = parseVocabPhrases();
+  vocabPhase2Custom = customPhrases.length>0 ? customPhrases.slice() : null;
+  VOCAB = vocabPhase2Custom ? vocabPhase2Custom.slice() : VOCAB_PHASE2.slice();
+  wordPool=[]; enemies=[]; correctOnScr=false;
+  initNebulaStars();
+  ensureEngine();
+  // Atualiza label do billboard para fase 2
+  document.getElementById('bbLabel').textContent='ENCONTRE A FRASE EM INGLES';
+  hintVisible=true;
+  pickNewTarget(); // applyHintVisibility() chamado internamente
+  phaseAnnounce=150; // ~2.5s de overlay
+}
+
+function startPhase3(){
+  phase=3; phaseStartScore=score;
+  timeLeft=GAME_SEC; frameClock=0;
+  // Usa vocabulário da fase 1 (pares EN/PT básicos)
+  VOCAB = vocabPhase1Base ? vocabPhase1Base.slice() : VOCAB_DEFAULT.slice();
+  wordPool=[]; enemies=[]; correctOnScr=false;
+  initGoldStars();
+  ensureEngine();
+  // Billboard: pede a tradução; cartões mostram EN na frente e PT no verso
+  document.getElementById('bbLabel').textContent='ACERTE O CART\xc3O CORRETO';
+  hintVisible=false;
+  pickNewTarget(); // applyHintVisibility() chamado internamente
+  phaseAnnounce=150;
+}
+
+// ----- NOME / SELECAO DE FASE / PERSISTENCIA --------------------
+function initPlayerState(){
+  playerName = localStorage.getItem('ufo_player_name') || '';
+  if(playerName){ showPhaseScreen(); }
+  else { document.getElementById('nameScreen').style.display=''; }
+}
+
+function confirmName(){
+  var inp=document.getElementById('pilotInput');
+  var nm=inp.value.trim().replace(/[^A-Za-z0-9 \-_]/g,'').toUpperCase();
+  if(nm.length<1){ inp.style.borderColor='#ff4444'; return; }
+  inp.style.borderColor='';
+  playerName=nm;
+  localStorage.setItem('ufo_player_name',playerName);
+  document.getElementById('nameScreen').style.display='none';
+  showPhaseScreen();
+}
+
+function showPhaseScreen(){
+  var glows=['#5599bb','#aa44ff','#ff8800'];
+  var needsPrev=[0,UNLOCK_P2_PTS,UNLOCK_P3_PTS];
+  var prevPhase=[0,1,2];
+  document.getElementById('pilotBadge').textContent='PILOTO: '+(playerName||'???');
+  for(var i=0;i<3;i++){
+    var ph=i+1;
+    var card=document.getElementById('pcard'+ph);
+    var best=getBest(ph);
+    var ok=isUnlocked(ph);
+    if(ok){ card.classList.remove('locked'); } else { card.classList.add('locked'); }
+    // melhor pontuacao
+    var bestEl=document.getElementById('pbest'+ph);
+    bestEl.textContent = best>0 ? 'MELHOR: '+best+' pts' : (ok ? 'MELHOR: 0 pts' : '');
+    // texto de bloqueio
+    var lockEl=document.getElementById('plock'+ph);
+    if(lockEl){
+      if(ok){ lockEl.style.display='none'; }
+      else {
+        lockEl.style.display='block';
+        var prev=prevPhase[i]; var need=needsPrev[i];
+        var prevBest=prev>0?getBest(prev):0;
+        lockEl.innerHTML='🔒<br>FASE '+prev+': '+prevBest+'/'+need+' pts';
+      }
+    }
+    drawMiniF15(document.getElementById('pcanvas'+ph), glows[i], !ok);
+  }
+  document.getElementById('phaseScreen').style.display='';
+  document.getElementById('menuScreen').style.display='none';
+  document.getElementById('goScreen').style.display='none';
+  document.getElementById('nameScreen').style.display='none';
+  document.getElementById('interScreen').style.display='none';
+  document.getElementById('billboard').style.display='none';
+}
+
+function showMenuFromPhase(){
+  document.getElementById('phaseScreen').style.display='none';
+  document.getElementById('menuScreen').style.display='';
+}
+function showPhaseScreenFromMenu(){
+  document.getElementById('menuScreen').style.display='none';
+  showPhaseScreen();
+}
+
+function startFromPhase(n){
+  if(!isUnlocked(n)) return;
+  startGame();
+  if(n===2) startPhase2();
+  else if(n===3) startPhase3();
+}
+
+function drawMiniF15(canvasEl, glowColor, locked){
+  var c=canvasEl.getContext('2d');
+  var W=canvasEl.width, H=canvasEl.height;
+  c.clearRect(0,0,W,H);
+  canvasEl.style.filter = locked ? 'grayscale(1) brightness(0.3)' : 'none';
+  c.save();
+  c.translate(W/2, H*0.68);
+  c.scale(0.78,0.78);
+  // engine pods
+  c.fillStyle='#243242'; c.strokeStyle='#3a5264'; c.lineWidth=0.8;
+  c.fillRect(-10,8,7,12); c.strokeRect(-10,8,7,12);
+  c.fillRect(3,8,7,12);   c.strokeRect(3,8,7,12);
+  // cold exhaust plumes
+  var eg=c.createLinearGradient(0,18,0,28);
+  eg.addColorStop(0,'rgba(110,200,255,0.65)'); eg.addColorStop(1,'rgba(80,160,255,0)');
+  c.fillStyle=eg;
+  c.beginPath(); c.moveTo(-10,18); c.lineTo(-6.5,28); c.lineTo(-3,18); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(3,18); c.lineTo(6.5,28); c.lineTo(10,18); c.closePath(); c.fill();
+  // delta wings
+  var wg=c.createLinearGradient(0,-2,34,14);
+  wg.addColorStop(0,'#7090a8'); wg.addColorStop(1,'#3a5a70');
+  c.fillStyle=wg; c.strokeStyle='#80aac0'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(8,-2); c.lineTo(36,13); c.lineTo(30,21); c.lineTo(8,15); c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(-8,-2); c.lineTo(-36,13); c.lineTo(-30,21); c.lineTo(-8,15); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle='rgba(190,225,255,0.32)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(8,-2); c.lineTo(36,13); c.stroke();
+  c.beginPath(); c.moveTo(-8,-2); c.lineTo(-36,13); c.stroke();
+  // horizontal stabilizers
+  c.fillStyle='#4a6878'; c.strokeStyle='#6a8898'; c.lineWidth=0.8;
+  c.beginPath(); c.moveTo(6,12); c.lineTo(22,20); c.lineTo(18,26); c.lineTo(5,18); c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(-6,12); c.lineTo(-22,20); c.lineTo(-18,26); c.lineTo(-5,18); c.closePath(); c.fill(); c.stroke();
+  // vertical tails
+  c.fillStyle='#3a5870'; c.strokeStyle='#5a788a'; c.lineWidth=0.8;
+  c.beginPath(); c.moveTo(5,4); c.lineTo(8,-10); c.lineTo(9,4); c.lineTo(6,14); c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(-5,4); c.lineTo(-8,-10); c.lineTo(-9,4); c.lineTo(-6,14); c.closePath(); c.fill(); c.stroke();
+  // fuselage
+  var bg=c.createLinearGradient(-8,-34,8,18);
+  bg.addColorStop(0,'#c0d0dc'); bg.addColorStop(0.3,'#8aacbc');
+  bg.addColorStop(0.7,'#5a7a8c'); bg.addColorStop(1,'#3a5a6c');
+  c.fillStyle=bg; c.strokeStyle='#9abccc'; c.lineWidth=1;
+  c.shadowColor=glowColor; c.shadowBlur=14;
+  c.beginPath();
+  c.moveTo(0,-36); c.bezierCurveTo(3,-24,7,-10,8,2);
+  c.lineTo(8,14); c.bezierCurveTo(5,18,-5,18,-8,14);
+  c.lineTo(-8,2); c.bezierCurveTo(-7,-10,-3,-24,0,-36);
+  c.closePath(); c.fill(); c.stroke();
+  c.shadowBlur=0;
+  // nosecone
+  c.fillStyle='#182028';
+  c.beginPath(); c.moveTo(0,-36);
+  c.bezierCurveTo(2.5,-28,5,-22,5,-18);
+  c.bezierCurveTo(0,-19,-5,-19,-5,-18);
+  c.bezierCurveTo(-5,-22,-2.5,-28,0,-36); c.fill();
+  // canopy
+  c.fillStyle='rgba(130,215,255,0.72)'; c.strokeStyle='rgba(200,240,255,0.9)'; c.lineWidth=0.9;
+  c.shadowColor='rgba(80,200,255,0.4)'; c.shadowBlur=5;
+  c.beginPath(); c.ellipse(0,-19,4.5,7.5,0,0,Math.PI*2); c.fill(); c.stroke();
+  c.shadowBlur=0;
+  c.fillStyle='rgba(255,255,255,0.48)';
+  c.beginPath(); c.ellipse(-1.5,-23,1.4,3,-0.25,0,Math.PI*2); c.fill();
+  c.restore();
+}
+
+// ----- ESTADO DO JOGO --------------------------------------------
+function startGame(){
+  P.x=canvas.width/2; P.baseY=canvas.height-BASE_MARGIN;
+  mouseX=canvas.width/2; mouseLastMove=-100; mouseBtn=false;
+  P.y=P.baseY; P.vx=0; P.maneuver=null; P.shootCD=0;
+  score=0; phaseStartScore=0; lives=3; frame=0; spawnTimer=0;
+  correctHits=0; wrongHits=0; wrongWords=[]; streak=0; frameClock=0; timeLeft=GAME_SEC;
+  phase=1; phaseAnnounce=0; hintVisible=true;
+  document.getElementById('bbLabel').textContent='ENCONTRE A TRADUCAO EM INGLES';
+  document.getElementById('bbHintToggle').style.display='none';
+  // Fase 1: le painel 1 diretamente; se vazio usa padrao
+  var customWords = parseVocabWords();
+  VOCAB = customWords.length>0 ? customWords.slice() : VOCAB_DEFAULT.slice();
+  vocabPhase1Base = VOCAB.slice();
+  bullets=[]; enemies=[]; particles=[]; feedbacks=[]; wordPool=[];
+  taunter.visible=false; taunter.nextApp=300;
+  bossShip.active=false; bossShip.nextAt=8; bossAnnounce=0;
+  initStars(); initGoldStars();
+  pickNewTarget();
+  updateLives();
+  document.getElementById('scoreVal').textContent='0';
+  updateHUD();
+  // Inicia engine de audio (apos gesto do usuario)
+  ensureEngine();
+
+  for(var i=0;i<3;i++){
+    spawnEnemy();
+    if(enemies.length>0) enemies[enemies.length-1].y=-E_RAD-20-i*110;
+  }
+  document.getElementById('menuScreen').style.display='none';
+  document.getElementById('goScreen').style.display='none';
+  document.getElementById('phaseScreen').style.display='none';
+  document.getElementById('nameScreen').style.display='none';
+  document.getElementById('billboard').style.display='block';
+  document.getElementById('sndPanel').style.display='none';
+  if(isMobile) setManeuverBtn(true);
+  state='playing';
+}
+
+function endGame(reason){
+  state='gameover';
+  stopEngine();
+  setManeuverBtn(false);
+  saveBest(phase, score-phaseStartScore);
+  // Motivo da derrota/vitoria
+  var el=document.getElementById('goReason');
+  if(reason==='hits'){
+    el.textContent='PARABENS! 15 ACERTOS!';
+    el.style.color='#22ff88';
+    el.style.textShadow='0 0 18px #22ff88';
+  } else if(reason==='timeout'){
+    el.textContent='TEMPO ESGOTADO!';
+    el.style.color='#ff4444';
+    el.style.textShadow='0 0 18px #ff4444';
+  } else if(reason==='hits'){
+    el.textContent='PARABENS! 15 ACERTOS!';
+    el.style.color='#22ff88';
+    el.style.textShadow='0 0 18px #22ff88';
+  }
+  document.getElementById('goScore').textContent=score;
+  document.getElementById('goWords').textContent=correctHits;
+  document.getElementById('goWrong').textContent=wrongHits;
+
+  // Monta lista de palavras para revisar
+  var el=document.getElementById('goErrorWords');
+  if(wrongWords.length===0){
+    el.innerHTML='<div style="color:#6ff;font-size:13px;opacity:.7;text-align:center;padding:10px 0;">Nenhum erro registrado!</div>';
+  } else {
+    var rows='';
+    for(var i=0;i<wrongWords.length;i++){
+      var w=wrongWords[i];
+      rows+='<div class="err-row"><span class="err-pt">'+w.pt+'</span>'
+           +'<span class="err-arr">&#8594;</span>'
+           +'<span class="err-en">'+w.en+'</span></div>';
+    }
+    el.innerHTML=rows;
+  }
+  document.getElementById('goPilot').textContent = playerName ? 'PILOTO: '+playerName : '';
+  document.getElementById('billboard').style.display='none';
+  document.getElementById('goScreen').style.display='flex';
+}
+
+// ----- FUNDO MENU / GAMEOVER ------------------------------------
+function renderBg(){
+  ctx.fillStyle='#00060e'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  for(var i=0;i<stars.length;i++){
+    var s=stars[i];
+    ctx.globalAlpha=s.a*(0.6+0.4*Math.sin(frame*0.025+s.tw));
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+
+// ----- LOOP ------------------------------------------------------
+function loop(){
+  if(state==='playing'){
+    update(); render();
+  } else if(state==='gameover'){
+    renderBg();
+    for(var i=particles.length-1;i>=0;i--){
+      var p=particles[i];
+      p.x+=p.vx;p.y+=p.vy;p.vx*=0.95;p.vy*=0.95;p.life-=p.decay;
+      if(p.life<=0){particles.splice(i,1);continue;}
+      ctx.globalAlpha=p.life;ctx.fillStyle=p.color;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  } else {
+    for(var i=0;i<stars.length;i++){
+      stars[i].y+=stars[i].spd*0.45;
+      if(stars[i].y>canvas.height){stars[i].y=0;stars[i].x=Math.random()*canvas.width;}
+    }
+    renderBg(); frame++;
+  }
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+initPlayerState();
+
+// ----- VOCABULARIO PERSONALIZADO ---------------------------------
+// vocabPhase2Custom: frases personalizadas para a fase 2 (null = usa VOCAB_PHASE2 padrao)
+var vocabPhase2Custom = null;
+
+// ── Parseia o painel 1 (palavras simples: EN = PT) ──────────────────
+function parseVocabWords(){
+  var text = document.getElementById('vocabInput1').value;
+  var result = [];
+  var lines = text.split('\n');
+  for(var i=0;i<lines.length;i++){
+    var line = lines[i].trim();
+    if(!line || line.charAt(0)==='#') continue;
+    var parts = line.split('=');
+    if(parts.length>=2){
+      var en=parts[0].trim(), pt=parts[1].trim();
+      if(en && pt) result.push({pt:pt, en:en});
+    }
+  }
+  return result;
+}
+
+// ── Parseia o painel 2 (frases: Frase EN = PT = Frase PT = Chave) ───
+function parseVocabPhrases(){
+  var text = document.getElementById('vocabInput2').value;
+  var result = [];
+  var lines = text.split('\n');
+  for(var i=0;i<lines.length;i++){
+    var line = lines[i].trim();
+    if(!line || line.charAt(0)==='#') continue;
+    var parts = line.split('=');
+    if(parts.length===2){
+      // só EN = PT sem frase: aceita como frase simples
+      var en=parts[0].trim(), pt=parts[1].trim();
+      if(en&&pt) result.push({pt:pt, en:en, ptFrase:'', enigma:''});
+    } else if(parts.length===3){
+      var en=parts[0].trim(), pt=parts[1].trim(), ptF=parts[2].trim();
+      if(en&&pt) result.push({pt:pt, en:en, ptFrase:ptF, enigma:''});
+    } else if(parts.length>=4){
+      var en=parts[0].trim(), pt=parts[1].trim(),
+          ptF=parts[2].trim(), enKey=parts[3].trim();
+      if(en&&pt) result.push({pt:pt, en:en, ptFrase:ptF, enigma:enKey});
+    }
+  }
+  return result;
+}
+
+// ── Botão "Aplicar" — só valida e mostra mensagem ───────────────────
+function applyCustomVocab(){
+  var msg = document.getElementById('vocabMsg');
+  var words   = parseVocabWords();
+  var phrases = parseVocabPhrases();
+  var total   = words.length + phrases.length;
+  if(total===0){
+    msg.textContent='Nenhum vocabulario encontrado. Verifique os paineis.';
+    msg.style.color='#ff4444';
+    return;
+  }
+  var wTxt = words.length>0   ? words.length+' palavra'+(words.length>1?'s':'')     : '';
+  var pTxt = phrases.length>0 ? phrases.length+' frase'+(phrases.length>1?'s':'')   : '';
+  msg.textContent='OK: '+[wTxt,pTxt].filter(Boolean).join(' + ')+'. Inicie a missao!';
+  msg.style.color='#22ff88';
+  try{ localStorage.setItem('ufoVocab', JSON.stringify({words:words, phrases:phrases})); }catch(e){}
+}
+
+function togglePromptPanel(){
+  var body = document.getElementById('promptBody');
+  var icon = document.getElementById('promptToggleIcon');
+  var open = body.classList.toggle('open');
+  icon.classList.toggle('open', open);
+}
+function copyPrompt(){
+  var txt = document.getElementById('promptText').value;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(txt).then(function(){
+      showCopyMsg();
+    }).catch(function(){ fallbackCopy(txt); });
+  } else { fallbackCopy(txt); }
+}
+function fallbackCopy(txt){
+  var el = document.getElementById('promptText');
+  el.select(); document.execCommand('copy'); showCopyMsg();
+}
+function showCopyMsg(){
+  var m = document.getElementById('promptCopyMsg');
+  m.style.opacity='1';
+  setTimeout(function(){ m.style.opacity='0'; }, 2000);
+}
+
+function resetVocab(){
+  VOCAB = VOCAB_DEFAULT.slice();
+  vocabPhase1Base = VOCAB_DEFAULT;
+  vocabPhase2Custom = null;
+  wordPool=[];
+  try{ localStorage.removeItem('ufoVocab'); }catch(e){}
+  document.getElementById('vocabInput1').value='';
+  document.getElementById('vocabInput2').value='';
+  var msg=document.getElementById('vocabMsg');
+  msg.textContent='Vocabulario padrao restaurado ('+VOCAB_DEFAULT.length+' palavras + 25 frases).';
+  msg.style.color='#0ff';
+}
+
+// Restaura vocabulario salvo do localStorage ao carregar a pagina
+(function(){
+  try{
+    var saved=localStorage.getItem('ufoVocab');
+    if(!saved) return;
+    var data=JSON.parse(saved);
+    if(!data) return;
+
+    // Formato novo {words, phrases}
+    var words   = Array.isArray(data.words)   ? data.words   : [];
+    var phrases = Array.isArray(data.phrases) ? data.phrases : [];
+
+    // Compatibilidade com formato antigo (array simples)
+    if(Array.isArray(data)){
+      words=data; phrases=[];
+    }
+
+    // Recria wordsFromPhrases (frases com enigma definido)
+    var wordsFromPhrases=[];
+    for(var k=0;k<phrases.length;k++){
+      if(phrases[k].enigma) wordsFromPhrases.push({pt:phrases[k].pt, en:phrases[k].enigma});
+    }
+    var fase1=words.concat(wordsFromPhrases);
+    if(fase1.length>0){ VOCAB=fase1; vocabPhase1Base=fase1; }
+    vocabPhase2Custom=phrases.length>0?phrases:null;
+    wordPool=[];
+
+    // Reconstroi textareas separadas
+    var wLines=words.map(function(w){return w.en+' = '+w.pt;});
+    var pLines=phrases.map(function(p){
+      var base=p.en+' = '+p.pt+' = '+(p.ptFrase||'');
+      return p.enigma ? base+' = '+p.enigma : base;
+    });
+    document.getElementById('vocabInput1').value=wLines.join('\n');
+    document.getElementById('vocabInput2').value=pLines.join('\n');
+
+    var total=words.length+phrases.length;
+    var msg=document.getElementById('vocabMsg');
+    msg.textContent=total+' entradas restauradas do historico.';
+    msg.style.color='#0ff';
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
